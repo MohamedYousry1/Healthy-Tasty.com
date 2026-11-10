@@ -1,12 +1,12 @@
 # Specs
 
-العقد المعتمد يبقى في جذر المستودع:
+العقد المعتمد في هذا المجلد:
 
 | الوثيقة | الدور |
 |---|---|
-| `healthy-food-ecommerce-spec.md` | قصص المستخدم والأولوية الأصلية |
-| `healthy-food-ecommerce-prd.md` | ماذا يُبنى، قواعد البيع، وما يُؤجَّل |
-| `healthy-food-ecommerce-trd.md` | كيف يُبنى: Docker، الجداول، المسارات، Redis، Paymob |
+| `docs/specs/healthy-food-ecommerce-spec.md` | قصص المستخدم والأولوية الأصلية |
+| `docs/specs/healthy-food-ecommerce-prd.md` | ماذا يُبنى، قواعد البيع، وما يُؤجَّل |
+| `docs/specs/healthy-food-ecommerce-trd.md` | كيف يُبنى: Docker، الجداول، المسارات، Redis، Paymob |
 
 المجلدات تحت `docs/` مشتقة من الـ TRD لترتيب البناء. عند تعارض، الـ TRD هو المرجع.
 

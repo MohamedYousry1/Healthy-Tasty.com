@@ -89,7 +89,7 @@ def main() -> int:
         f"- مسارات العقد في الكود: {len(present_routes)} من {len(ops)}",
         f"- جداول الشريحة في migrations: {len(present_tables)} من {len(PHASE_TABLES[phase])}",
         "",
-        "المصدر: `healthy-food-ecommerce-trd.md` قسم 11 و 14، و`healthy-food-ecommerce-prd.md` قسم 14، ومهام `docs/planning/tasks/`. العقد الآلي هو ملفا OpenAPI.",
+        "المصدر: `docs/specs/healthy-food-ecommerce-trd.md` قسم 11 و 14، و`docs/specs/healthy-food-ecommerce-prd.md` قسم 14، ومهام `docs/planning/tasks/`. العقد الآلي هو ملفا OpenAPI.",
         "هذا الملف يُستبدل في كل تشغيل.",
         "",
         "## المهام المفتوحة",

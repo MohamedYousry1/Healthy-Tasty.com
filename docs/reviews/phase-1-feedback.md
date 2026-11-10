@@ -6,7 +6,7 @@
 - مسارات العقد في الكود: 77 من 77
 - جداول الشريحة في migrations: 32 من 32
 
-المصدر: `healthy-food-ecommerce-trd.md` قسم 11 و 14، و`healthy-food-ecommerce-prd.md` قسم 14، ومهام `docs/planning/tasks/`. العقد الآلي هو ملفا OpenAPI.
+المصدر: `docs/specs/healthy-food-ecommerce-trd.md` قسم 11 و 14، و`docs/specs/healthy-food-ecommerce-prd.md` قسم 14، ومهام `docs/planning/tasks/`. العقد الآلي هو ملفا OpenAPI.
 هذا الملف يُستبدل في كل تشغيل.
 
 ## المهام المفتوحة

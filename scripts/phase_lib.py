@@ -116,7 +116,7 @@ def parse_tasks(repo: Path, phase: int) -> list[TaskItem]:
 
 
 def prd_acceptance(repo: Path, phase: int) -> list[str]:
-    text = read_text(repo / "healthy-food-ecommerce-prd.md")
+    text = read_text(repo / "docs" / "specs" / "healthy-food-ecommerce-prd.md")
     anchor = text.find("## 14. مقاييس قبول الشرائح")
     if anchor >= 0:
         text = text[anchor:]
@@ -131,7 +131,7 @@ def prd_acceptance(repo: Path, phase: int) -> list[str]:
 
 
 def trd_acceptance(repo: Path, phase: int) -> list[str]:
-    text = read_text(repo / "healthy-food-ecommerce-trd.md")
+    text = read_text(repo / "docs" / "specs" / "healthy-food-ecommerce-trd.md")
     match = re.search(rf"^الشريحة {phase}: (.+)$", text, re.M)
     if not match:
         return []

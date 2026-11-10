@@ -4,7 +4,7 @@ info:
   version: "1.0.0"
   description: |
     Public storefront and customer-account contract for Healthy Testy.
-    Field-level source: `healthy-food-ecommerce-trd.md` sections 5 and 11.
+    Field-level source: `docs/specs/healthy-food-ecommerce-trd.md` sections 5 and 11.
     Admin routes live in `openapi-admin.yaml`.
 
     Amounts are integer piasters. 150.00 EGP = 15000.
