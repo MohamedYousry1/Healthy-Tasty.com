@@ -1,0 +1,4068 @@
+openapi: 3.0.3
+info:
+  title: Healthy Testy Admin API
+  version: "1.0.0"
+  description: |
+    Admin contract for Healthy Testy.
+    Field-level source: `healthy-food-ecommerce-trd.md` sections 5, 7, and 11.2–11.4.
+    Customer and public routes live in `openapi-customer.yaml`.
+
+    Every route except login requires a Sanctum token with ability `admin`.
+    `x-permission` is the Spatie permission checked after `auth:admin`.
+    `x-slice` is the delivery slice (1, 2, or 3).
+
+    Amounts are integer piasters. Bilingual fields are `{ "ar": "", "en": "" }`.
+    A missing `ar` or `en` on a required bilingual field is `validation_error`.
+    Writes that change the catalog increment `catalog:version`.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Docker app
+security:
+  - adminBearer: []
+tags:
+  - name: Auth
+  - name: Catalog
+  - name: Inventory
+  - name: Shipping
+  - name: Settings
+  - name: Orders
+  - name: Marketing
+  - name: Content
+  - name: Reports
+  - name: Customers
+paths:
+  /admin/auth/login:
+    post:
+      tags: [Auth]
+      operationId: adminLogin
+      summary: Admin login
+      x-slice: 1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+            example:
+              email: admin@healthy-testy.local
+              password: admin123456
+      responses:
+        "200":
+          description: Token with ability `admin`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: adminLogout
+      summary: Revoke the current admin token
+      x-slice: 1
+      responses:
+        "200":
+          description: Current token revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /admin/me:
+    get:
+      tags: [Auth]
+      operationId: adminMe
+      summary: Current admin
+      x-slice: 1
+      responses:
+        "200":
+          description: Admin profile and role names.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /admin/categories:
+    get:
+      tags: [Catalog]
+      operationId: adminListCategories
+      summary: List categories
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+      responses:
+        "200":
+          description: Categories including inactive ones. Not the public cache.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Catalog]
+      operationId: adminCreateCategory
+      summary: Create a category
+      description: Depth is two levels. A parent cannot itself have a parent. Clears `catalog:categories` and increments `catalog:version`.
+      x-slice: 1
+      x-permission: catalog.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryWrite"
+      responses:
+        "201":
+          description: Category created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/categories/{id}:
+    patch:
+      tags: [Catalog]
+      operationId: adminUpdateCategory
+      summary: Update a category
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryWrite"
+      responses:
+        "200":
+          description: Category updated. Public cache cleared and catalog version incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+    delete:
+      tags: [Catalog]
+      operationId: adminDeleteCategory
+      summary: Delete a category
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Category removed when no product still points at it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/brands:
+    get:
+      tags: [Catalog]
+      operationId: adminListBrands
+      summary: List brands
+      x-slice: 1
+      x-permission: catalog.manage
+      responses:
+        "200":
+          description: Brands including inactive ones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Catalog]
+      operationId: adminCreateBrand
+      summary: Create a brand
+      x-slice: 1
+      x-permission: catalog.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandWrite"
+      responses:
+        "201":
+          description: Brand created. Public brand cache cleared and catalog version incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/brands/{id}:
+    patch:
+      tags: [Catalog]
+      operationId: adminUpdateBrand
+      summary: Update a brand
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandWrite"
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Brand updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Catalog]
+      operationId: adminDeleteBrand
+      summary: Delete a brand
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Brand removed when no product still points at it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/allergens:
+    get:
+      tags: [Catalog]
+      operationId: adminListAllergens
+      summary: Allergen dictionary
+      description: Seeded codes `nuts`, `lactose`, `gluten`, `sesame`, `soy`. Read-only in this contract.
+      x-slice: 1
+      x-permission: catalog.manage
+      responses:
+        "200":
+          description: Dictionary used by the product card and this screen.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/dietary-tags:
+    get:
+      tags: [Catalog]
+      operationId: adminListDietaryTags
+      summary: Dietary tag dictionary
+      description: Seeded codes `keto`, `vegan`, `gluten_free`, `sugar_free`, `high_protein`, `diabetic_friendly`.
+      x-slice: 1
+      x-permission: catalog.manage
+      responses:
+        "200":
+          description: Dietary tag dictionary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/products:
+    get:
+      tags: [Catalog]
+      operationId: adminListProducts
+      summary: List products, including drafts and hidden
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/q"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, active, hidden]
+      responses:
+        "200":
+          description: Admin product list. Read from MySQL, not the public list cache.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProductListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Catalog]
+      operationId: adminCreateProduct
+      summary: Create a product, optionally with its first variants
+      description: Variants in the same body let the catalog prepare a sellable item in one request. Batches are a separate call. Increments `catalog:version`.
+      x-slice: 1
+      x-permission: catalog.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductWrite"
+      responses:
+        "201":
+          description: Product created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProductEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/products/{id}:
+    get:
+      tags: [Catalog]
+      operationId: adminGetProduct
+      summary: Product for editing
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Full product including hidden and draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProductEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Catalog]
+      operationId: adminUpdateProduct
+      summary: Update a product
+      description: A product that already has order lines or batches is hidden instead of deleted. This route does not delete. Price changes on nested variants write `variant_price_logs`.
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductWrite"
+      responses:
+        "200":
+          description: Product updated. Product cache cleared and catalog version incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProductEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/products/{id}/images:
+    post:
+      tags: [Catalog]
+      operationId: adminUploadProductImage
+      summary: Upload a product image
+      description: multipart field `image`. Max 5MB. jpeg, png, or webp. Stored on the public disk under `products/{product_id}/`.
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                product_variant_id:
+                  type: integer
+                  format: int64
+                alt_ar:
+                  type: string
+                alt_en:
+                  type: string
+                sort_order:
+                  type: integer
+      responses:
+        "201":
+          description: Image stored. Response `url` is absolute from `APP_URL`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/products/{id}/images/{imageId}:
+    patch:
+      tags: [Catalog]
+      operationId: adminUpdateProductImage
+      summary: Update image alt text, variant, or sort order
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/imageId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_variant_id:
+                  type: integer
+                  format: int64
+                  nullable: true
+                alt:
+                  $ref: "#/components/schemas/Bilingual"
+                sort_order:
+                  type: integer
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Image metadata updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Catalog]
+      operationId: adminDeleteProductImage
+      summary: Delete an image
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/imageId"
+      responses:
+        "200":
+          description: Image deleted with its parent product relationship.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/products/{id}/variants:
+    post:
+      tags: [Catalog]
+      operationId: adminCreateVariant
+      summary: Add a variant
+      description: A variant has no quantity column. Stock comes from batches.
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VariantWrite"
+      responses:
+        "201":
+          description: Variant created. Catalog version incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VariantEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/variants/{id}:
+    patch:
+      tags: [Catalog]
+      operationId: adminUpdateVariant
+      summary: Update a variant
+      description: A price change writes `variant_price_logs` with the acting admin. Catalog version increments so the next list read does not return the old price.
+      x-slice: 1
+      x-permission: catalog.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VariantWrite"
+      responses:
+        "200":
+          description: Variant updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VariantEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/variants/{id}/batches:
+    get:
+      tags: [Inventory]
+      operationId: adminListBatches
+      summary: Batches for a variant
+      x-slice: 1
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Batches from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Inventory]
+      operationId: adminCreateBatch
+      summary: Receive a batch
+      x-slice: 1
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchWrite"
+            example:
+              lot_code: L2601
+              expires_on: "2027-02-01"
+              qty_on_hand: 40
+              unit_cost_piasters: 5000
+      responses:
+        "201":
+          description: Batch created and an inbound movement recorded. Display quantity cache for the variant is cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/batches/{id}:
+    patch:
+      tags: [Inventory]
+      operationId: adminUpdateBatch
+      summary: Correct batch cost, expiry, or lot code
+      description: On-hand quantity changes go through movements, not this patch, so every delta stays in `stock_movements`.
+      x-slice: 1
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lot_code:
+                  type: string
+                  maxLength: 64
+                expires_on:
+                  type: string
+                  format: date
+                unit_cost_piasters:
+                  type: integer
+                  format: int64
+                  minimum: 0
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Batch metadata updated. Display quantity cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/batches/{id}/movements:
+    post:
+      tags: [Inventory]
+      operationId: adminCreateMovement
+      summary: Manual stock movement
+      description: Only `damaged`, `adjustment`, and `inbound`. `reserved`, `outbound`, and `released` are written by the order flow.
+      x-slice: 1
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, qty]
+              properties:
+                type:
+                  type: string
+                  enum: [damaged, adjustment, inbound]
+                qty:
+                  type: integer
+                  description: Positive quantity. Direction is implied by `type`.
+                  minimum: 1
+                note:
+                  type: string
+                  nullable: true
+            example:
+              type: damaged
+              qty: 2
+              note: كيس ممزق
+      responses:
+        "201":
+          description: Movement stored and batch quantities updated. Display quantity cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovementEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/stock-movements:
+    get:
+      tags: [Inventory]
+      operationId: adminListMovements
+      summary: Stock movement ledger
+      x-slice: 1
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+        - name: product_variant_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [inbound, outbound, reserved, released, damaged, expired, adjustment]
+      responses:
+        "200":
+          description: Ledger page from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovementListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/areas:
+    get:
+      tags: [Shipping]
+      operationId: adminListAreas
+      summary: List areas
+      x-slice: 1
+      x-permission: settings.manage
+      parameters:
+        - name: governorate_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Areas from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Shipping]
+      operationId: adminCreateArea
+      summary: Create an area
+      description: Clears `shipping:governorates`.
+      x-slice: 1
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AreaWrite"
+      responses:
+        "201":
+          description: Area created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/areas/{id}:
+    patch:
+      tags: [Shipping]
+      operationId: adminUpdateArea
+      summary: Update an area
+      x-slice: 1
+      x-permission: settings.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AreaWrite"
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Area updated and governorate cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/shipping-rates:
+    get:
+      tags: [Shipping]
+      operationId: adminListShippingRates
+      summary: List shipping rates
+      x-slice: 1
+      x-permission: settings.manage
+      responses:
+        "200":
+          description: Rates from MySQL. One governorate-level rate has a null area. One area-level rate is unique per area.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRateListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Shipping]
+      operationId: adminCreateShippingRate
+      summary: Create a shipping rate
+      x-slice: 1
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingRateWrite"
+      responses:
+        "201":
+          description: Rate created. `shipping:rate` cache for that pair is cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRateEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/shipping-rates/{id}:
+    patch:
+      tags: [Shipping]
+      operationId: adminUpdateShippingRate
+      summary: Update a shipping rate
+      x-slice: 1
+      x-permission: settings.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingRateWrite"
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Rate updated and its cache key cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRateEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/settings:
+    get:
+      tags: [Settings]
+      operationId: adminGetSettings
+      summary: Store settings row
+      x-slice: 1
+      x-permission: settings.manage
+      responses:
+        "200":
+          description: The single `store_settings` row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    patch:
+      tags: [Settings]
+      operationId: adminUpdateSettings
+      summary: Update store settings
+      description: |
+        Slice 1 reads reservation minutes, the free-shipping threshold, and the COD and Paymob switches.
+        WhatsApp and tax fields are stored in the same body. Public contact and tax display start in slice 3.
+        Clears `store:public`. Slice 3 also clears `content:contact`.
+      x-slice: 1
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsWrite"
+      responses:
+        "200":
+          description: Settings saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/orders:
+    get:
+      tags: [Orders]
+      operationId: adminListOrders
+      summary: List orders
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/OrderStatus"
+        - name: payment_method
+          in: query
+          schema:
+            type: string
+            enum: [cod, paymob]
+        - name: governorate_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: q
+          in: query
+          description: Order number or mobile.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/orders/{number}:
+    get:
+      tags: [Orders]
+      operationId: adminGetOrder
+      summary: Order detail
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      responses:
+        "200":
+          description: Snapshot, lines, payments, notes, and status history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/orders/{number}/status:
+    patch:
+      tags: [Orders]
+      operationId: adminUpdateOrderStatus
+      summary: Move an order to an allowed next status
+      description: |
+        Allowed moves: confirmed to being_prepared or cancelled; being_prepared to out_for_delivery or cancelled; out_for_delivery to delivered.
+        `return_requested` is created by the customer. From there the decision route goes to `returned` or back to `delivered`.
+        Any other move returns 409 `invalid_status_transition`.
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [being_prepared, out_for_delivery, delivered, cancelled]
+                note:
+                  type: string
+                  nullable: true
+            example:
+              status: being_prepared
+              note: دخل التجهيز
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Status stored and a history row written.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/orders/{number}/tracking:
+    patch:
+      tags: [Orders]
+      operationId: adminSetTracking
+      summary: Set the tracking number
+      description: Manual field in this release. No carrier API is called.
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tracking_number]
+              properties:
+                tracking_number:
+                  type: string
+            example:
+              tracking_number: LOCAL-1001
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Tracking number saved on the order snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/orders/{number}/notes:
+    post:
+      tags: [Orders]
+      operationId: adminAddOrderNote
+      summary: Add an internal note
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body:
+                  type: string
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "201":
+          description: Note stored with the acting admin.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/return-requests/{id}/decision:
+    post:
+      tags: [Orders]
+      operationId: adminDecideReturn
+      summary: Approve or reject a return or cancellation
+      description: |
+        Approval returns quantity to the batch when `expires_on` is still valid, and releases the coupon in slice 2.
+        Paid Paymob moves money to `refund_pending`, then to `refunded` after the refund call succeeds.
+        Uncollected COD returns to `unpaid`. Collected COD becomes `refund_pending` and is marked `refunded` by an admin decision.
+        Rejection of a return sends the operational status back to `delivered`.
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [approved, rejected]
+                note:
+                  type: string
+                  nullable: true
+            example:
+              decision: approved
+              note: العبوة مغلقة
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Decision stored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReturnDecisionEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/orders/{number}/cod-collected:
+    patch:
+      tags: [Orders]
+      operationId: adminCollectCod
+      summary: Mark COD as collected
+      description: Moves payment status from `cod_pending` to `cod_collected`. Permission is `payments.view`.
+      x-slice: 1
+      x-permission: payments.view
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      responses:
+        "200":
+          description: Money status updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/orders/{number}/invoice:
+    get:
+      tags: [Orders]
+      operationId: adminInvoice
+      summary: Printable HTML invoice
+      description: |
+        Rendered from the order snapshot, not from the live catalog.
+        Names in both languages, quantities, piaster prices shown with two decimal places, shipping, total, and address.
+        `tax_rate_bp` is displayed from slice 3 and is not added on top of the selling price.
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      responses:
+        "200":
+          description: HTML document.
+          content:
+            text/html:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/orders/{number}/waybill:
+    get:
+      tags: [Orders]
+      operationId: adminWaybill
+      summary: Printable HTML waybill
+      description: Same snapshot as the invoice, plus the tracking number.
+      x-slice: 1
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      responses:
+        "200":
+          description: HTML document.
+          content:
+            text/html:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/coupons:
+    get:
+      tags: [Marketing]
+      operationId: adminListCoupons
+      summary: List coupons
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+      responses:
+        "200":
+          description: Coupons from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Marketing]
+      operationId: adminCreateCoupon
+      summary: Create a coupon
+      x-slice: 2
+      x-permission: marketing.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponWrite"
+            example:
+              code: SEHA20
+              internal_description: إطلاق
+              type: percent
+              percent_bp: 2000
+              value_piasters: null
+              max_discount_piasters: 10000
+              min_subtotal_piasters: 30000
+              starts_at: "2026-11-01T00:00:00+02:00"
+              ends_at: "2026-11-30T23:59:00+02:00"
+              usage_limit: 500
+              usage_limit_per_customer: 1
+              combinable_with_flash: false
+              is_active: true
+              scopes:
+                - mode: include
+                  scope_type: category
+                  scope_id: 2
+      responses:
+        "201":
+          description: Coupon created. `percent_bp` of 2000 means 20 percent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/coupons/{id}:
+    get:
+      tags: [Marketing]
+      operationId: adminGetCoupon
+      summary: Read a coupon
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Coupon and its scopes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Marketing]
+      operationId: adminUpdateCoupon
+      summary: Update a coupon
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponWrite"
+      responses:
+        "200":
+          description: Coupon updated. Redemptions already consumed keep their snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/coupons/{id}/duplicate:
+    post:
+      tags: [Marketing]
+      operationId: adminDuplicateCoupon
+      summary: Duplicate a coupon
+      description: The TRD names the route and not the new code. This contract requires `code` for the copy.
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+      responses:
+        "201":
+          description: New coupon with the same rules and a new code.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/coupons/{id}/report:
+    get:
+      tags: [Marketing]
+      operationId: adminCouponReport
+      summary: Coupon usage report
+      description: Figures come from order snapshots, not from recomputing the current price.
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Uses, discount total, and sales total.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponReportEnvelope"
+              example:
+                data:
+                  uses: 12
+                  discount_total_piasters: 84000
+                  sales_total_piasters: 640000
+                meta: {}
+                errors: []
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/flash-sales:
+    get:
+      tags: [Marketing]
+      operationId: adminListFlashSales
+      summary: List flash sales
+      x-slice: 2
+      x-permission: marketing.manage
+      responses:
+        "200":
+          description: Flash sales from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashSaleListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Marketing]
+      operationId: adminCreateFlashSale
+      summary: Create a flash sale
+      description: |
+        Times are sent with a Cairo offset and stored in UTC.
+        `qty_allocated` greater than available stock is rejected.
+        Saving increments `catalog:version` and clears `marketing:flash-today`.
+      x-slice: 2
+      x-permission: marketing.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlashSaleWrite"
+            example:
+              name:
+                ar: عرض اليوم
+                en: Today deal
+              description:
+                ar: "..."
+                en: "..."
+              starts_at: "2026-11-04T10:00:00+02:00"
+              ends_at: "2026-11-04T22:00:00+02:00"
+              allow_coupons: false
+              status: scheduled
+              items:
+                - variant_id: 40
+                  discount_type: price
+                  sale_price_piasters: 7000
+                  qty_allocated: 20
+                  max_per_customer: 3
+                  sold_out_behavior: show_sold_out
+      responses:
+        "201":
+          description: Flash sale created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashSaleEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/flash-sales/{id}:
+    get:
+      tags: [Marketing]
+      operationId: adminGetFlashSale
+      summary: Read a flash sale
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Flash sale and items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashSaleEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Marketing]
+      operationId: adminUpdateFlashSale
+      summary: Update a flash sale
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlashSaleWrite"
+      responses:
+        "200":
+          description: Updated. Catalog version incremented and today's cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashSaleEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/flash-sales/{id}/stop:
+    post:
+      tags: [Marketing]
+      operationId: adminStopFlashSale
+      summary: Stop a flash sale now
+      description: Sets `stopped_at` and status `ended`. The next cart read prices lines without the deal.
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Sale ended. Today's cache cleared and catalog version incremented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashSaleEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/flash-sales/{id}/report:
+    get:
+      tags: [Marketing]
+      operationId: adminFlashSaleReport
+      summary: Flash sale report
+      description: Sold quantity, remaining quantity, and revenue per item and for the sale. No visitor counter.
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Snapshot totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashReportEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/banners:
+    get:
+      tags: [Marketing]
+      operationId: adminListBanners
+      summary: List banners
+      x-slice: 2
+      x-permission: marketing.manage
+      responses:
+        "200":
+          description: Banners from MySQL, including inactive ones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BannerListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Marketing]
+      operationId: adminCreateBanner
+      summary: Create a banner
+      description: Clears `marketing:banners`. Image upload uses multipart field `image` when a new file is sent.
+      x-slice: 2
+      x-permission: marketing.manage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/BannerWrite"
+      responses:
+        "201":
+          description: Banner created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BannerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/banners/{id}:
+    patch:
+      tags: [Marketing]
+      operationId: adminUpdateBanner
+      summary: Update a banner
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/BannerWrite"
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Banner updated and public cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BannerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Marketing]
+      operationId: adminDeleteBanner
+      summary: Delete a banner
+      x-slice: 2
+      x-permission: marketing.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Banner deleted and public cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/pages/{key}:
+    get:
+      tags: [Content]
+      operationId: adminGetPage
+      summary: Read a content page
+      x-slice: 3
+      x-permission: content.manage
+      parameters:
+        - $ref: "#/components/parameters/pageKey"
+      responses:
+        "200":
+          description: Page in both languages.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Content]
+      operationId: adminUpdatePage
+      summary: Update a content page
+      description: Clears `content:page:{key}`.
+      x-slice: 3
+      x-permission: content.manage
+      parameters:
+        - $ref: "#/components/parameters/pageKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title:
+                  $ref: "#/components/schemas/Bilingual"
+                body:
+                  $ref: "#/components/schemas/Bilingual"
+      responses:
+        "200":
+          description: Page saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/faqs:
+    get:
+      tags: [Content]
+      operationId: adminListFaqs
+      summary: List FAQs
+      x-slice: 3
+      x-permission: content.manage
+      responses:
+        "200":
+          description: FAQs including inactive ones.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaqListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Content]
+      operationId: adminCreateFaq
+      summary: Create an FAQ
+      description: Clears `content:faqs`.
+      x-slice: 3
+      x-permission: content.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FaqWrite"
+      responses:
+        "201":
+          description: FAQ created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaqEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/faqs/{id}:
+    patch:
+      tags: [Content]
+      operationId: adminUpdateFaq
+      summary: Update an FAQ
+      x-slice: 3
+      x-permission: content.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FaqWrite"
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: FAQ updated and public cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaqEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Content]
+      operationId: adminDeleteFaq
+      summary: Delete an FAQ
+      x-slice: 3
+      x-permission: content.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: FAQ deleted and public cache cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/notifications:
+    get:
+      tags: [Inventory]
+      operationId: adminListNotifications
+      summary: Low-stock and expiry notifications
+      x-slice: 3
+      x-permission: inventory.manage
+      parameters:
+        - name: unread
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Notifications created by the daily alert command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/notifications/{id}/read:
+    patch:
+      tags: [Inventory]
+      operationId: adminReadNotification
+      summary: Mark a notification read
+      x-slice: 3
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "`read_at` set."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/stocktakes:
+    post:
+      tags: [Inventory]
+      operationId: adminOpenStocktake
+      summary: Open a stocktake session
+      description: The TRD defines the session columns and this route, not a request body. An empty object opens the session for the acting admin.
+      x-slice: 3
+      x-permission: inventory.manage
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "201":
+          description: Session status `open`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StocktakeEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/stocktakes/{id}/lines:
+    post:
+      tags: [Inventory]
+      operationId: adminAddStocktakeLines
+      summary: Record counted quantities
+      description: |
+        The client sends `batch_id` and `counted_qty`.
+        The server writes `system_qty` from the batch at record time.
+        The TRD names both stored columns and this route.
+      x-slice: 3
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [batch_id, counted_qty]
+                    properties:
+                      batch_id:
+                        type: integer
+                        format: int64
+                      counted_qty:
+                        type: integer
+                        minimum: 0
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Lines stored on the open session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StocktakeEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/stocktakes/{id}/post:
+    post:
+      tags: [Inventory]
+      operationId: adminPostStocktake
+      summary: Post a stocktake
+      description: Writes an `adjustment` movement for the difference between counted and system quantity, then sets status `posted`.
+      x-slice: 3
+      x-permission: inventory.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Session posted. Display quantity caches for touched variants are cleared.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StocktakeEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /admin/reports/overview:
+    get:
+      tags: [Reports]
+      operationId: adminReportOverview
+      summary: Sales overview
+      description: |
+        Cached for 60 seconds at `reports:overview:{period}`.
+        Counted orders are `confirmed` through `delivered` and `return_requested`.
+        `cancelled`, `payment_failed`, and `expired` are excluded.
+        A refund is deducted on the refund date.
+        Profit is net merchandise after discounts minus `qty * unit_cost_piasters` of committed allocations.
+        Shipping is a separate figure and is not inside merchandise profit.
+      x-slice: 3
+      x-permission: reports.view
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [today, week, month]
+      responses:
+        "200":
+          description: Overview for the window.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/reports/sales:
+    get:
+      tags: [Reports]
+      operationId: adminReportSales
+      summary: Sales report
+      description: Read from MySQL on every request. Same order and profit rules as overview.
+      x-slice: 3
+      x-permission: reports.view
+      parameters:
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Sales rows for the window.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesReportEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/reports/expiry:
+    get:
+      tags: [Reports]
+      operationId: adminReportExpiry
+      summary: Expiry report
+      x-slice: 3
+      x-permission: reports.view
+      responses:
+        "200":
+          description: Batches approaching expiry. Read from MySQL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpiryReportEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/reports/shipping-returns:
+    get:
+      tags: [Reports]
+      operationId: adminReportShippingReturns
+      summary: Shipping and returns report
+      x-slice: 3
+      x-permission: reports.view
+      parameters:
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Shipping fees and return counts from order snapshots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingReturnsEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/reports/sales/export:
+    get:
+      tags: [Reports]
+      operationId: adminExportSales
+      summary: Export the sales report
+      x-slice: 3
+      x-permission: reports.view
+      parameters:
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [xlsx, pdf]
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Non-empty workbook or PDF.
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/products/import:
+    post:
+      tags: [Catalog]
+      operationId: adminImportProducts
+      summary: Import products from a spreadsheet
+      description: |
+        Multipart field `file`. A bad row does not drop a valid row.
+        Columns: bilingual names, descriptions, and ingredients, `sku`, `price_piasters`, `category_slug`, `brand_slug`, comma-separated allergen and dietary codes, and nutrition per 100g and per serving.
+        Accepted rows run as the `products:import` job, then increment `catalog:version` and clear affected product keys.
+      x-slice: 3
+      x-permission: catalog.manage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Accepted and rejected row counts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportEnvelope"
+              example:
+                data:
+                  accepted: 10
+                  rejected:
+                    - row: 4
+                      code: validation_error
+                      message:
+                        ar: SKU مكرر
+                        en: Duplicate SKU
+                meta: {}
+                errors: []
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /admin/products/export:
+    get:
+      tags: [Catalog]
+      operationId: adminExportProducts
+      summary: Export products
+      x-slice: 3
+      x-permission: catalog.manage
+      responses:
+        "200":
+          description: Spreadsheet of the catalog columns accepted by import.
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/customers:
+    get:
+      tags: [Customers]
+      operationId: adminListCustomers
+      summary: List customers
+      x-slice: 3
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/q"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+      responses:
+        "200":
+          description: Name, mobile, email, order count, and order total.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCustomerListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /admin/customers/{id}:
+    get:
+      tags: [Customers]
+      operationId: adminGetCustomer
+      summary: Customer detail
+      x-slice: 3
+      x-permission: orders.manage
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Profile, addresses, and order numbers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCustomerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    adminBearer:
+      type: http
+      scheme: bearer
+      description: Sanctum token with ability `admin`.
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    imageId:
+      name: imageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    orderNumber:
+      name: number
+      in: path
+      required: true
+      schema:
+        type: string
+    pageKey:
+      name: key
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [about, returns, shipping, contact]
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    q:
+      name: q
+      in: query
+      schema:
+        type: string
+  responses:
+    Unauthenticated:
+      description: Code `unauthenticated`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Forbidden:
+      description: Authenticated admin missing `x-permission`. Code `forbidden`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotFound:
+      description: Code `not_found`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Conflict:
+      description: Code `invalid_status_transition` or a restrict constraint.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Unprocessable:
+      description: Code `validation_error` or a business rule.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    Bilingual:
+      type: object
+      required: [ar, en]
+      properties:
+        ar:
+          type: string
+        en:
+          type: string
+    ErrorItem:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        field:
+          type: string
+          nullable: true
+        message:
+          $ref: "#/components/schemas/Bilingual"
+    ErrorEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    EmptyEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    MessageEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: ok
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    PaginationMeta:
+      type: object
+      required: [page, per_page, total, last_page]
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        last_page:
+          type: integer
+    Admin:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        permissions:
+          type: array
+          items:
+            type: string
+    AdminAuthEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          required: [token, admin]
+          properties:
+            token:
+              type: string
+            admin:
+              $ref: "#/components/schemas/Admin"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AdminEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Admin"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Category:
+      type: object
+      required: [id, name, slug, is_active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        parent_id:
+          type: integer
+          format: int64
+          nullable: true
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug:
+          type: string
+        sort_order:
+          type: integer
+        is_active:
+          type: boolean
+    CategoryWrite:
+      type: object
+      required: [name, slug]
+      properties:
+        parent_id:
+          type: integer
+          format: int64
+          nullable: true
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug:
+          type: string
+        sort_order:
+          type: integer
+        is_active:
+          type: boolean
+    CategoryEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Category"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CategoryListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Brand:
+      type: object
+      required: [id, name, slug, is_active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug:
+          type: string
+        is_active:
+          type: boolean
+    BrandWrite:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug:
+          type: string
+        is_active:
+          type: boolean
+    BrandEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Brand"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    BrandListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Brand"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    DictionaryItem:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          $ref: "#/components/schemas/Bilingual"
+    DictionaryListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/DictionaryItem"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    NutritionBlock:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        sugar:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+        sodium:
+          type: number
+    VariantWrite:
+      type: object
+      required: [sku, name, price_piasters]
+      properties:
+        sku:
+          type: string
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        net_weight_grams:
+          type: integer
+          nullable: true
+        price_piasters:
+          type: integer
+          format: int64
+          minimum: 0
+        reorder_qty:
+          type: integer
+          minimum: 0
+          default: 0
+        is_active:
+          type: boolean
+    ProductWrite:
+      type: object
+      required: [category_id, brand_id, status, name]
+      properties:
+        category_id:
+          type: integer
+          format: int64
+        brand_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [draft, active, hidden]
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        description:
+          $ref: "#/components/schemas/Bilingual"
+        ingredients:
+          $ref: "#/components/schemas/Bilingual"
+        storage:
+          $ref: "#/components/schemas/Bilingual"
+        country_of_origin:
+          $ref: "#/components/schemas/Bilingual"
+        manufacturer:
+          $ref: "#/components/schemas/Bilingual"
+        food_authority_license:
+          type: string
+          nullable: true
+        expiry_display:
+          type: string
+          enum: [nearest_batch, shelf_life]
+        shelf_life_months:
+          type: integer
+          nullable: true
+          description: Required when expiry_display is shelf_life.
+        allergen_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        dietary_tag_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        certifications:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name:
+                $ref: "#/components/schemas/Bilingual"
+        nutrition:
+          type: object
+          properties:
+            serving_size:
+              type: number
+            serving_unit:
+              type: string
+            per_100:
+              $ref: "#/components/schemas/NutritionBlock"
+            per_serving:
+              $ref: "#/components/schemas/NutritionBlock"
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/VariantWrite"
+        meta_title:
+          $ref: "#/components/schemas/Bilingual"
+        meta_description:
+          $ref: "#/components/schemas/Bilingual"
+    AdminProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [draft, active, hidden]
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug_source:
+          type: string
+          description: Products are addressed by id. Slug lives on category and brand.
+        category_id:
+          type: integer
+          format: int64
+        brand_id:
+          type: integer
+          format: int64
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/VariantWrite"
+    AdminProductEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/ProductWrite"
+            - type: object
+              required: [id]
+              properties:
+                id:
+                  type: integer
+                  format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AdminProductListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminProduct"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Image:
+      type: object
+      required: [id, url]
+      properties:
+        id:
+          type: integer
+          format: int64
+        url:
+          type: string
+          format: uri
+        product_variant_id:
+          type: integer
+          format: int64
+          nullable: true
+        alt:
+          $ref: "#/components/schemas/Bilingual"
+        sort_order:
+          type: integer
+    ImageEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Image"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    VariantEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/VariantWrite"
+            - type: object
+              properties:
+                id:
+                  type: integer
+                  format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Batch:
+      type: object
+      required: [id, lot_code, expires_on, qty_on_hand, qty_reserved, unit_cost_piasters]
+      properties:
+        id:
+          type: integer
+          format: int64
+        product_variant_id:
+          type: integer
+          format: int64
+        lot_code:
+          type: string
+        expires_on:
+          type: string
+          format: date
+        qty_on_hand:
+          type: integer
+          minimum: 0
+        qty_reserved:
+          type: integer
+          minimum: 0
+        unit_cost_piasters:
+          type: integer
+          format: int64
+    BatchWrite:
+      type: object
+      required: [lot_code, expires_on, qty_on_hand, unit_cost_piasters]
+      properties:
+        lot_code:
+          type: string
+          maxLength: 64
+        expires_on:
+          type: string
+          format: date
+        qty_on_hand:
+          type: integer
+          minimum: 0
+        unit_cost_piasters:
+          type: integer
+          format: int64
+          minimum: 0
+    BatchEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Batch"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    BatchListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Batch"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Movement:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        batch_id:
+          type: integer
+          format: int64
+        product_variant_id:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [inbound, outbound, reserved, released, damaged, expired, adjustment]
+        qty_delta:
+          type: integer
+        order_id:
+          type: integer
+          format: int64
+          nullable: true
+        admin_id:
+          type: integer
+          format: int64
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    MovementEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Movement"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    MovementListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movement"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Area:
+      type: object
+      required: [id, governorate_id, name, is_active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        governorate_id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        is_active:
+          type: boolean
+    AreaWrite:
+      type: object
+      required: [governorate_id, name]
+      properties:
+        governorate_id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        is_active:
+          type: boolean
+    AreaEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Area"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AreaListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Area"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ShippingRate:
+      type: object
+      required: [id, governorate_id, fee_piasters, eta_min_days, eta_max_days, is_active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+        fee_piasters:
+          type: integer
+          format: int64
+        eta_min_days:
+          type: integer
+          minimum: 0
+        eta_max_days:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+    ShippingRateWrite:
+      type: object
+      required: [governorate_id, fee_piasters, eta_min_days, eta_max_days]
+      properties:
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Null is the governorate-wide rate. Non-null is unique per area.
+        fee_piasters:
+          type: integer
+          format: int64
+          minimum: 0
+        eta_min_days:
+          type: integer
+          minimum: 0
+        eta_max_days:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+    ShippingRateEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/ShippingRate"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ShippingRateListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShippingRate"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Settings:
+      type: object
+      properties:
+        store_name:
+          $ref: "#/components/schemas/Bilingual"
+        currency:
+          type: string
+          example: EGP
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        whatsapp:
+          type: string
+          nullable: true
+        free_shipping_threshold_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        reservation_minutes:
+          type: integer
+          example: 15
+        return_window_hours:
+          type: integer
+          example: 48
+        cod_enabled:
+          type: boolean
+        paymob_enabled:
+          type: boolean
+        tax_rate_bp:
+          type: integer
+          description: Display only. 0 by default. Not added on top of the selling price.
+          example: 0
+    SettingsWrite:
+      type: object
+      properties:
+        store_name:
+          $ref: "#/components/schemas/Bilingual"
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        whatsapp:
+          type: string
+          nullable: true
+        free_shipping_threshold_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        reservation_minutes:
+          type: integer
+          minimum: 1
+        return_window_hours:
+          type: integer
+          minimum: 0
+        cod_enabled:
+          type: boolean
+        paymob_enabled:
+          type: boolean
+        tax_rate_bp:
+          type: integer
+          minimum: 0
+    SettingsEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Settings"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    OrderStatus:
+      type: string
+      enum:
+        - pending_payment
+        - confirmed
+        - being_prepared
+        - out_for_delivery
+        - delivered
+        - cancelled
+        - return_requested
+        - returned
+        - refunded
+        - expired
+        - payment_failed
+    PaymentStatus:
+      type: string
+      enum:
+        - unpaid
+        - pending
+        - paid
+        - failed
+        - cod_pending
+        - cod_collected
+        - refund_pending
+        - refunded
+        - review
+    AdminOrder:
+      type: object
+      properties:
+        number:
+          type: string
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        payment_status:
+          $ref: "#/components/schemas/PaymentStatus"
+        payment_method:
+          type: string
+          enum: [cod, paymob]
+        customer_id:
+          type: integer
+          format: int64
+          nullable: true
+        guest_name:
+          type: string
+          nullable: true
+        guest_mobile:
+          type: string
+          nullable: true
+        guest_email:
+          type: string
+          nullable: true
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+        address_line:
+          type: string
+        merchandise_subtotal_piasters:
+          type: integer
+          format: int64
+        flash_discount_piasters:
+          type: integer
+          format: int64
+        coupon_discount_piasters:
+          type: integer
+          format: int64
+        coupon_code:
+          type: string
+          nullable: true
+        shipping_fee_piasters:
+          type: integer
+          format: int64
+        total_piasters:
+          type: integer
+          format: int64
+        tracking_number:
+          type: string
+          nullable: true
+        reservation_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              qty:
+                type: integer
+              unit_base_price_piasters:
+                type: integer
+                format: int64
+              unit_sale_price_piasters:
+                type: integer
+                format: int64
+              line_total_piasters:
+                type: integer
+                format: int64
+        payments:
+          type: array
+          items:
+            type: object
+            properties:
+              provider:
+                type: string
+                enum: [paymob, cod]
+              status:
+                $ref: "#/components/schemas/PaymentStatus"
+              amount_piasters:
+                type: integer
+                format: int64
+              paymob_order_id:
+                type: string
+                nullable: true
+              paymob_transaction_id:
+                type: string
+                nullable: true
+    AdminOrderEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/AdminOrder"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AdminOrderListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminOrder"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    NoteEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            body:
+              type: string
+            admin_id:
+              type: integer
+              format: int64
+            created_at:
+              type: string
+              format: date-time
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ReturnDecisionEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            status:
+              type: string
+              enum: [approved, rejected]
+            resolution_note:
+              type: string
+              nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CouponScope:
+      type: object
+      required: [mode, scope_type, scope_id]
+      properties:
+        mode:
+          type: string
+          enum: [include, exclude]
+        scope_type:
+          type: string
+          enum: [product, category, brand]
+        scope_id:
+          type: integer
+          format: int64
+    CouponWrite:
+      type: object
+      required: [code, type, starts_at, ends_at]
+      properties:
+        code:
+          type: string
+        internal_description:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [percent, fixed, free_shipping]
+        percent_bp:
+          type: integer
+          nullable: true
+          description: 2000 = 20%. Required when type is percent.
+        value_piasters:
+          type: integer
+          format: int64
+          nullable: true
+          description: Required when type is fixed.
+        max_discount_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        min_subtotal_piasters:
+          type: integer
+          format: int64
+          default: 0
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        usage_limit:
+          type: integer
+          nullable: true
+        usage_limit_per_customer:
+          type: integer
+          nullable: true
+        combinable_with_flash:
+          type: boolean
+        is_active:
+          type: boolean
+        scopes:
+          type: array
+          description: Empty means every product.
+          items:
+            $ref: "#/components/schemas/CouponScope"
+    CouponEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/CouponWrite"
+            - type: object
+              properties:
+                id:
+                  type: integer
+                  format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CouponListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/CouponWrite"
+              - type: object
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CouponReportEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          required: [uses, discount_total_piasters, sales_total_piasters]
+          properties:
+            uses:
+              type: integer
+            discount_total_piasters:
+              type: integer
+              format: int64
+            sales_total_piasters:
+              type: integer
+              format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    FlashSaleItemWrite:
+      type: object
+      required: [variant_id, discount_type, qty_allocated, sold_out_behavior]
+      properties:
+        variant_id:
+          type: integer
+          format: int64
+        discount_type:
+          type: string
+          enum: [price, percent]
+        sale_price_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        percent_bp:
+          type: integer
+          nullable: true
+        qty_allocated:
+          type: integer
+          minimum: 0
+        max_per_customer:
+          type: integer
+          nullable: true
+        sold_out_behavior:
+          type: string
+          enum: [revert_price, show_sold_out]
+    FlashSaleWrite:
+      type: object
+      required: [name, starts_at, ends_at, status, items]
+      properties:
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        description:
+          $ref: "#/components/schemas/Bilingual"
+        starts_at:
+          type: string
+          format: date-time
+          description: Sent with a Cairo offset. Stored UTC.
+        ends_at:
+          type: string
+          format: date-time
+        allow_coupons:
+          type: boolean
+        status:
+          type: string
+          enum: [draft, scheduled, active, ended]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlashSaleItemWrite"
+    FlashSaleEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/FlashSaleWrite"
+            - type: object
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                stopped_at:
+                  type: string
+                  format: date-time
+                  nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    FlashSaleListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    FlashReportEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            qty_sold:
+              type: integer
+            qty_remaining:
+              type: integer
+            revenue_piasters:
+              type: integer
+              format: int64
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  variant_id:
+                    type: integer
+                    format: int64
+                  qty_sold:
+                    type: integer
+                  qty_remaining:
+                    type: integer
+                  revenue_piasters:
+                    type: integer
+                    format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    BannerWrite:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        alt_ar:
+          type: string
+        alt_en:
+          type: string
+        link_url:
+          type: string
+          nullable: true
+        sort_order:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+    Banner:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        image_url:
+          type: string
+          format: uri
+        alt:
+          $ref: "#/components/schemas/Bilingual"
+        link_url:
+          type: string
+          nullable: true
+        sort_order:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_active:
+          type: boolean
+    BannerEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Banner"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    BannerListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Banner"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Page:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          $ref: "#/components/schemas/Bilingual"
+        body:
+          $ref: "#/components/schemas/Bilingual"
+    PageEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Page"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    FaqWrite:
+      type: object
+      required: [question, answer]
+      properties:
+        question:
+          $ref: "#/components/schemas/Bilingual"
+        answer:
+          $ref: "#/components/schemas/Bilingual"
+        sort_order:
+          type: integer
+        is_active:
+          type: boolean
+    FaqEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/FaqWrite"
+            - type: object
+              properties:
+                id:
+                  type: integer
+                  format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    FaqListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/FaqWrite"
+              - type: object
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [low_stock, expiry_30, expiry_60, expiry_90]
+        subject_type:
+          type: string
+        subject_id:
+          type: integer
+          format: int64
+        alert_on:
+          type: string
+          format: date
+        title:
+          type: string
+        body:
+          type: string
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+    NotificationEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Notification"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    NotificationListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    StocktakeLine:
+      type: object
+      properties:
+        batch_id:
+          type: integer
+          format: int64
+        counted_qty:
+          type: integer
+        system_qty:
+          type: integer
+    Stocktake:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [open, posted]
+        admin_id:
+          type: integer
+          format: int64
+        posted_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/StocktakeLine"
+    StocktakeEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Stocktake"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    OverviewEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            sales_piasters:
+              type: integer
+              format: int64
+            order_count:
+              type: integer
+            average_order_piasters:
+              type: integer
+              format: int64
+            needs_action:
+              type: object
+              description: New orders, payment still pending, and orders later than eta_max_days.
+              properties:
+                new:
+                  type: integer
+                pending_payment:
+                  type: integer
+                late:
+                  type: integer
+            low_stock:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+            expiring:
+              type: array
+              maxItems: 20
+              description: First 20 batches expiring within 30 days.
+              items:
+                type: object
+            top_products:
+              type: array
+              maxItems: 5
+              items:
+                type: object
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    SalesReportEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            sales_piasters:
+              type: integer
+              format: int64
+            profit_piasters:
+              type: integer
+              format: int64
+            shipping_fee_piasters:
+              type: integer
+              format: int64
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ExpiryReportEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              batch_id:
+                type: integer
+                format: int64
+              expires_on:
+                type: string
+                format: date
+              qty_on_hand:
+                type: integer
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ShippingReturnsEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            shipping_fee_piasters:
+              type: integer
+              format: int64
+            return_count:
+              type: integer
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ImportEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          required: [accepted, rejected]
+          properties:
+            accepted:
+              type: integer
+            rejected:
+              type: array
+              items:
+                type: object
+                properties:
+                  row:
+                    type: integer
+                  code:
+                    type: string
+                  message:
+                    $ref: "#/components/schemas/Bilingual"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AdminCustomer:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        mobile:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        order_count:
+          type: integer
+        order_total_piasters:
+          type: integer
+          format: int64
+    AdminCustomerListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCustomer"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AdminCustomerEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          allOf:
+            - $ref: "#/components/schemas/AdminCustomer"
+            - type: object
+              properties:
+                addresses:
+                  type: array
+                  items:
+                    type: object
+                order_numbers:
+                  type: array
+                  items:
+                    type: string
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"

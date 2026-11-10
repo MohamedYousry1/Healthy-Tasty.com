@@ -1,0 +1,2461 @@
+openapi: 3.0.3
+info:
+  title: Healthy Testy Customer API
+  version: "1.0.0"
+  description: |
+    Public storefront and customer-account contract for Healthy Testy.
+    Field-level source: `healthy-food-ecommerce-trd.md` sections 5 and 11.
+    Admin routes live in `openapi-admin.yaml`.
+
+    Amounts are integer piasters. 150.00 EGP = 15000.
+    Bilingual content is an object `{ "ar": "", "en": "" }`.
+    Each operation has `x-slice` 1, 2, or 3 matching the delivery slice.
+    Slice 2 adds `coupon_code` and replaces product `flash: null`.
+    Slice 3 adds pages, FAQs, and contact. Earlier slices keep working.
+
+    Design notes where the TRD names a route without a sample body are marked
+    on that operation. They are not extra business rules.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Docker app
+tags:
+  - name: Health
+  - name: Catalog
+  - name: Search
+  - name: Shipping
+  - name: Cart
+  - name: Checkout
+  - name: Auth
+  - name: Customer
+  - name: Payments
+  - name: Marketing
+  - name: Content
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Liveness
+      x-slice: 1
+      responses:
+        "200":
+          description: Process is up. This payload is the TRD exception to the empty-meta rule only in that `data.status` is the whole body of interest.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthEnvelope"
+              example:
+                data:
+                  status: ok
+  /categories:
+    get:
+      tags: [Catalog]
+      operationId: listCategories
+      summary: Active category tree, two levels
+      x-slice: 1
+      responses:
+        "200":
+          description: Cached as `catalog:categories` for 24 hours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListEnvelope"
+  /brands:
+    get:
+      tags: [Catalog]
+      operationId: listBrands
+      summary: Active brands
+      x-slice: 1
+      responses:
+        "200":
+          description: Cached as `catalog:brands` for 24 hours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrandListEnvelope"
+  /products:
+    get:
+      tags: [Catalog]
+      operationId: listProducts
+      summary: Product cards
+      description: |
+        Filters combine with AND. Every selected dietary tag is required.
+        Any selected allergen hides the product. A parent category includes its children.
+        Sort `cheapest` uses the lowest active variant price, `newest` uses `products.created_at`,
+        `best_selling` uses confirmed order lines in the last 30 days, `rating` uses `rating_avg` (stays 0 until reviews exist).
+        Static card fields are cached per catalog version and query for 10 minutes.
+        `available_qty` and `nearest_expiry_date` are merged from a 15-second key.
+        `flash` is null in slice 1 and filled from the flash-sale cache in slice 2.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/q"
+        - $ref: "#/components/parameters/categoryId"
+        - $ref: "#/components/parameters/brandId"
+        - name: dietary_tag_ids[]
+          in: query
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: exclude_allergen_ids[]
+          in: query
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: price_min_piasters
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - name: price_max_piasters
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+      responses:
+        "200":
+          description: One page of active-product cards.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCardListEnvelope"
+              example:
+                data:
+                  - id: 15
+                    name:
+                      ar: لوز محمص
+                      en: Roasted almonds
+                    brand:
+                      id: 3
+                      name:
+                        ar: هيلثي
+                        en: Healthy
+                    category:
+                      id: 2
+                      name:
+                        ar: مكسرات
+                        en: Nuts
+                    price_from_piasters: 8500
+                    available_qty: 30
+                    nearest_expiry_date: "2027-02-01"
+                    shelf_life_months: null
+                    dietary_tags:
+                      - id: 2
+                        code: vegan
+                        name:
+                          ar: نباتي
+                          en: Vegan
+                    allergens:
+                      - id: 1
+                        code: nuts
+                        name:
+                          ar: مكسرات
+                          en: Nuts
+                    image_url: http://localhost:8000/storage/products/15/a.webp
+                    flash: null
+                    rating_avg: 0
+                meta:
+                  page: 1
+                  per_page: 20
+                  total: 1
+                  last_page: 1
+                errors: []
+  /products/{id}:
+    get:
+      tags: [Catalog]
+      operationId: getProduct
+      summary: Active product detail
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Card fields plus description, ingredients, storage, origin, manufacturer, license, certifications, nutrition, and variants.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetailEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /search/suggestions:
+    get:
+      tags: [Search]
+      operationId: searchSuggestions
+      summary: Name and brand suggestions
+      description: |
+        Runs after two characters, on normalized product and brand names only. Limit 10.
+        Rate limit 60 requests per minute per IP. Cached as `search:suggest:{normalized q}` for 10 minutes.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/q"
+      responses:
+        "200":
+          description: Up to 10 suggestions. The TRD does not publish a field list beyond the suggestion payload for `q`; each item is a product or brand name match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionListEnvelope"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /governorates:
+    get:
+      tags: [Shipping]
+      operationId: listGovernorates
+      summary: Active governorates with active areas
+      x-slice: 1
+      responses:
+        "200":
+          description: Cached as `shipping:governorates` for 24 hours. Fees are not on this payload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernorateListEnvelope"
+  /cart:
+    post:
+      tags: [Cart]
+      operationId: createCart
+      summary: Create an empty visitor cart
+      x-slice: 1
+      responses:
+        "201":
+          description: New cart. Send `data.token` later as `X-Cart-Token`. Lifetime is 30 days from the last update.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+              example:
+                data:
+                  token: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                  items: []
+                  merchandise_subtotal_piasters: 0
+                  flash_discount_piasters: 0
+                  shipping_fee_piasters: null
+                  amount_remaining_for_free_shipping_piasters: null
+                  total_piasters: null
+                  server_now: "2026-11-03T19:49:00+02:00"
+                meta: {}
+                errors: []
+    get:
+      tags: [Cart]
+      operationId: getCart
+      summary: Read the cart
+      description: Always read from MySQL. Not cached.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+      responses:
+        "200":
+          description: Current cart priced with base prices in slice 1, and with flash plus coupon preview from slice 2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /cart/items:
+    post:
+      tags: [Cart]
+      operationId: addCartItem
+      summary: Add or merge a variant line
+      description: The pair (cart, variant) is unique. A second add of the same variant increases quantity.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemWrite"
+            example:
+              variant_id: 40
+              qty: 2
+      responses:
+        "200":
+          description: Updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /cart/items/{id}:
+    patch:
+      tags: [Cart]
+      operationId: updateCartItem
+      summary: Set a line quantity
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qty]
+              properties:
+                qty:
+                  type: integer
+                  minimum: 1
+      responses:
+        "200":
+          description: Updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+    delete:
+      tags: [Cart]
+      operationId: deleteCartItem
+      summary: Remove a line
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Cart after removal. JSON stays inside the standard envelope.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /cart/shipping-quote:
+    post:
+      tags: [Cart]
+      operationId: quoteShipping
+      summary: Price shipping for the current cart
+      description: |
+        Area rate wins when one exists, otherwise the governorate rate.
+        Free-shipping threshold comes from store settings.
+        The quote body itself is not cached because cart lines change.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingQuoteRequest"
+            example:
+              governorate_id: 1
+              area_id: 12
+      responses:
+        "200":
+          description: Cart with shipping fee, ETA, remaining amount for free shipping, and total filled in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /cart/coupon:
+    post:
+      tags: [Cart]
+      operationId: applyCoupon
+      summary: Preview a coupon on the cart
+      description: |
+        Slice 2. Validation only. Redemption is fixed inside `POST /orders`.
+        Below the minimum returns `coupon_minimum`. Invalid code returns `coupon_invalid`.
+        A second coupon returns `coupon_limit`. A non-combinable coupon on a flash line returns `coupon_not_combinable`.
+      x-slice: 2
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  example: SEHA20
+      responses:
+        "200":
+          description: Cart with coupon discount preview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+    delete:
+      tags: [Cart]
+      operationId: removeCoupon
+      summary: Remove the previewed coupon
+      x-slice: 2
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+      responses:
+        "200":
+          description: Cart without a coupon preview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartEnvelope"
+  /orders:
+    post:
+      tags: [Checkout]
+      operationId: createOrder
+      summary: Place an order
+      description: |
+        Guest or customer. Requires `X-Cart-Token` and `Idempotency-Key`.
+        The same key, actor, and body hash returns the stored response. A different body returns 409 `idempotency_conflict`.
+        Rate limit 10 requests per minute.
+
+        Guest sends `customer` and `address`. A signed-in customer sends `address_id`, or a new `address` saved when `save_address` is true.
+        Email on the guest is required when `payment_method` is `paymob`.
+        Slice 2 adds optional `coupon_code`. Omitting it means no coupon.
+
+        COD commits the oldest non-expired batch in the same transaction and returns `confirmed` / `cod_pending`.
+        Paymob reserves stock and promotions, leaves the order `pending_payment`, and returns an iframe URL.
+        Two concurrent orders on the last unit: one succeeds, the other gets `stock_unavailable`.
+      x-slice: 1
+      security:
+        - {}
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/cartToken"
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderCreate"
+            examples:
+              guestCod:
+                summary: Guest cash on delivery
+                value:
+                  payment_method: cod
+                  customer:
+                    name: Soha
+                    mobile: "01000000000"
+                    email: null
+                  address:
+                    governorate_id: 1
+                    area_id: 12
+                    line: شارع التسعين
+                    building: "5"
+                    floor: "2"
+                    apartment: "3"
+                  address_id: null
+      responses:
+        "201":
+          description: Order created. Replay of the same idempotency key returns this stored payload and status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderPlacedEnvelope"
+              examples:
+                cod:
+                  summary: Cash on delivery
+                  value:
+                    data:
+                      number: HT-20261103-000001
+                      status: confirmed
+                      payment_status: cod_pending
+                      payment_method: cod
+                      total_piasters: 23500
+                      payment: null
+                    meta: {}
+                    errors: []
+                paymob:
+                  summary: Card checkout still awaiting the webhook
+                  value:
+                    data:
+                      number: HT-20261103-000002
+                      status: pending_payment
+                      payment_status: pending
+                      payment_method: paymob
+                      total_piasters: 23500
+                      payment:
+                        iframe_url: https://accept.paymob.com/api/acceptance/iframes/123?payment_token=TOKEN
+                    meta: {}
+                    errors: []
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /orders/track:
+    get:
+      tags: [Checkout]
+      operationId: trackOrder
+      summary: Track by order number and mobile
+      description: Mobile must match the order. Not cached.
+      x-slice: 1
+      parameters:
+        - name: number
+          in: query
+          required: true
+          schema:
+            type: string
+            example: HT-20261103-000001
+        - name: mobile
+          in: query
+          required: true
+          description: Egyptian mobile stored as 11 digits starting with 01.
+          schema:
+            type: string
+            pattern: "^01[0-9]{9}$"
+            example: "01000000000"
+      responses:
+        "200":
+          description: Status plus item names and quantities only.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackingEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /orders/{number}/cancellations:
+    post:
+      tags: [Checkout]
+      operationId: cancelGuestOrder
+      summary: Guest cancellation
+      description: |
+        Allowed before `out_for_delivery`. Body includes `mobile` and `reason`.
+        Approved cancellation returns quantity to the batch when the batch is still unexpired.
+        Coupon release is exercised in slice 2.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mobile, reason]
+              properties:
+                mobile:
+                  type: string
+                  pattern: "^01[0-9]{9}$"
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: Cancellation recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReturnRequestEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Register with email or mobile
+      description: |
+        One of `email` or `mobile` is enough. A row with neither is rejected.
+        Rate limit 5 requests per minute per IP.
+        If `X-Cart-Token` is present, the visitor cart merges into the account.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartTokenOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              name: Soha
+              email: soha@example.com
+              mobile: "01000000000"
+              password: secret12
+              password_confirmation: secret12
+      responses:
+        "201":
+          description: Customer token. Ability `customer`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEnvelope"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Login with email or mobile
+      description: Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartTokenOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Customer token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /auth/google:
+    post:
+      tags: [Auth]
+      operationId: loginWithGoogle
+      summary: Login or register with a Google ID token
+      description: |
+        Verified with `google/auth` against audience `GOOGLE_CLIENT_ID` and issuer `accounts.google.com` or `https://accounts.google.com`.
+        Match `google_sub`, then email. A new account may omit mobile because email is present.
+        Optional cart header merges the visitor cart.
+      x-slice: 1
+      parameters:
+        - $ref: "#/components/parameters/cartTokenOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token]
+              properties:
+                id_token:
+                  type: string
+      responses:
+        "200":
+          description: Existing customer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEnvelope"
+        "201":
+          description: Customer created from the Google profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      operationId: forgotPassword
+      summary: Email a password reset link
+      description: |
+        The TRD requires customer password-reset tables by email and this route.
+        It does not publish a sample body. This contract sends `email`.
+      x-slice: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        "200":
+          description: Accepted. The response does not reveal whether the email exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      summary: Set a new password from the email token
+      description: |
+        The TRD names the route and the email reset tables, not the JSON fields.
+        This contract uses the reset `token` from the email, plus `email`, `password`, and `password_confirmation`.
+      x-slice: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, email, password, password_confirmation]
+              properties:
+                token:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                password_confirmation:
+                  type: string
+      responses:
+        "200":
+          description: Password updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the current customer token
+      x-slice: 1
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: Current token revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /customer/me:
+    get:
+      tags: [Customer]
+      operationId: getMe
+      summary: Current customer
+      x-slice: 1
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: Profile. Not cached.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    patch:
+      tags: [Customer]
+      operationId: updateMe
+      summary: Update the current customer
+      description: |
+        The TRD lists the route without a sample body. Writable columns are `name`, `email`, and `mobile`.
+        `password` plus `password_confirmation` changes the password when both are sent.
+        The row must still have an email or a mobile after the patch.
+      x-slice: 1
+      security:
+        - customerBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerPatch"
+      responses:
+        "200":
+          description: Updated profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /customer/addresses:
+    get:
+      tags: [Customer]
+      operationId: listAddresses
+      summary: Saved addresses
+      x-slice: 1
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: Addresses for the current customer. One default at a time.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddressListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      tags: [Customer]
+      operationId: createAddress
+      summary: Save an address
+      description: Setting `is_default` clears the previous default inside the same transaction.
+      x-slice: 1
+      security:
+        - customerBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressWrite"
+      responses:
+        "201":
+          description: Address saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddressEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /customer/addresses/{id}:
+    patch:
+      tags: [Customer]
+      operationId: updateAddress
+      summary: Update an address
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressWrite"
+      responses:
+        "200":
+          description: Address updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddressEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+    delete:
+      tags: [Customer]
+      operationId: deleteAddress
+      summary: Delete an address
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Address removed. Standard JSON envelope, `data` null.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmptyEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customer/orders:
+    get:
+      tags: [Customer]
+      operationId: listMyOrders
+      summary: Orders for the current customer
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+      responses:
+        "200":
+          description: Customer-visible order summary. Not cached.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerOrderListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /customer/orders/{number}:
+    get:
+      tags: [Customer]
+      operationId: getMyOrder
+      summary: One order owned by the current customer
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      responses:
+        "200":
+          description: Order snapshot. Prices are the ones stored at checkout.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerOrderEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /customer/orders/{number}/cancellations:
+    post:
+      tags: [Customer]
+      operationId: cancelMyOrder
+      summary: Customer cancellation
+      description: Allowed before `out_for_delivery`.
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  example: غيّرت رأيي
+      responses:
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "200":
+          description: Cancellation recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReturnRequestEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /customer/orders/{number}/returns:
+    post:
+      tags: [Customer]
+      operationId: returnMyOrder
+      summary: Request a return after delivery
+      description: |
+        `unopened_ack: false` returns `opened_not_returnable`.
+        Outside `return_window_hours` measured from `delivered_at` returns `return_window_closed`.
+      x-slice: 1
+      security:
+        - customerBearer: []
+      parameters:
+        - $ref: "#/components/parameters/orderNumber"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, unopened_ack]
+              properties:
+                reason:
+                  type: string
+                  example: العبوة مغلقة
+                unopened_ack:
+                  type: boolean
+      responses:
+        "200":
+          description: Return request recorded as pending.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReturnRequestEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /payments/paymob/webhook:
+    post:
+      tags: [Payments]
+      operationId: paymobWebhook
+      summary: Paymob transaction callback
+      description: |
+        No session. Authenticity is the `hmac` query parameter, compared with `hash_equals` to HMAC-SHA512 of the concatenated callback fields in TRD section 12.
+        Boolean values are the lowercase strings `true` and `false`.
+        Field order: amount_cents, created_at, currency, error_occured, has_parent_transaction, obj.id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success.
+        A bad signature returns 401 and does not change the order.
+        Rate limit 60 requests per minute.
+        If the database is unavailable the response is 500 so Paymob retries.
+        The browser return URL is not a status source.
+      x-slice: 1
+      parameters:
+        - name: hmac
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymobWebhook"
+      responses:
+        "200":
+          description: |
+            Signature accepted. A repeated transaction on an already confirmed order has no second effect.
+            The TRD does not define this response body. Paymob branches on the status code.
+            The envelope below keeps the API wrapper consistent for logs.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "500":
+          description: Database unavailable. Paymob should retry. No order change is committed.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /flash-sales/today:
+    get:
+      tags: [Marketing]
+      operationId: flashSalesToday
+      summary: Flash sales active in Cairo right now
+      description: |
+        Slice 2. Includes sales whose Cairo time is inside the window and `stopped_at` is empty.
+        Cached as `marketing:flash-today` for 60 seconds. The cached remaining quantity is for display and does not authorize a sale.
+      x-slice: 2
+      responses:
+        "200":
+          description: Active deals with original price, sale price, and remaining quantity.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashTodayEnvelope"
+  /banners:
+    get:
+      tags: [Marketing]
+      operationId: listBanners
+      summary: Active banners inside their window
+      x-slice: 2
+      responses:
+        "200":
+          description: Cached as `marketing:banners` for 60 seconds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BannerListEnvelope"
+  /pages/{key}:
+    get:
+      tags: [Content]
+      operationId: getPage
+      summary: Store page by key
+      description: "Slice 3. Keys: `about`, `returns`, `shipping`, `contact`. Cached 24 hours."
+      x-slice: 3
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [about, returns, shipping, contact]
+      responses:
+        "200":
+          description: Bilingual title and body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEnvelope"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /faqs:
+    get:
+      tags: [Content]
+      operationId: listFaqs
+      summary: Active FAQs in both languages
+      x-slice: 3
+      responses:
+        "200":
+          description: Cached as `content:faqs` for 24 hours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaqListEnvelope"
+  /contact:
+    get:
+      tags: [Content]
+      operationId: getContact
+      summary: Phone, email, WhatsApp number, and wa.me link
+      description: Slice 3. WhatsApp is a store setting rendered as `https://wa.me/{number}`, not the WhatsApp Business API.
+      x-slice: 3
+      responses:
+        "200":
+          description: Cached as `content:contact` for 24 hours.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactEnvelope"
+components:
+  securitySchemes:
+    customerBearer:
+      type: http
+      scheme: bearer
+      description: "Sanctum token with ability `customer`. Send header Authorization Bearer {token}."
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    orderNumber:
+      name: number
+      in: path
+      required: true
+      schema:
+        type: string
+        example: HT-20261103-000001
+    cartToken:
+      name: X-Cart-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 64
+        maxLength: 64
+    cartTokenOptional:
+      name: X-Cart-Token
+      in: header
+      required: false
+      description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+      schema:
+        type: string
+        minLength: 64
+        maxLength: 64
+    idempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Required on order creation. Same actor and same body hash replays the stored response. A different body returns 409.
+      schema:
+        type: string
+        maxLength: 255
+    q:
+      name: q
+      in: query
+      schema:
+        type: string
+    categoryId:
+      name: category_id
+      in: query
+      schema:
+        type: integer
+        format: int64
+    brandId:
+      name: brand_id
+      in: query
+      schema:
+        type: integer
+        format: int64
+    sort:
+      name: sort
+      in: query
+      schema:
+        type: string
+        enum: [cheapest, newest, best_selling, rating]
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    perPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    Unauthenticated:
+      description: Missing or invalid credentials. Code `unauthenticated`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotFound:
+      description: Unknown resource. Code `not_found`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Conflict:
+      description: |
+        Stock, idempotency, or a forbidden status change.
+        Codes include `stock_unavailable`, `idempotency_conflict`, `invalid_status_transition`, `flash_limit`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Unprocessable:
+      description: |
+        Validation or a business rule.
+        Codes include `validation_error`, `coupon_invalid`, `coupon_minimum`, `coupon_limit`, `coupon_not_combinable`, `opened_not_returnable`, `return_window_closed`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    RateLimited:
+      description: Code `rate_limited`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    Bilingual:
+      type: object
+      required: [ar, en]
+      properties:
+        ar:
+          type: string
+        en:
+          type: string
+    ErrorItem:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - validation_error
+            - unauthenticated
+            - forbidden
+            - not_found
+            - rate_limited
+            - stock_unavailable
+            - reservation_expired
+            - coupon_invalid
+            - coupon_minimum
+            - coupon_limit
+            - coupon_not_combinable
+            - flash_limit
+            - payment_amount_mismatch
+            - idempotency_conflict
+            - invalid_status_transition
+            - return_window_closed
+            - opened_not_returnable
+        field:
+          type: string
+          nullable: true
+          example: name.ar
+        message:
+          $ref: "#/components/schemas/Bilingual"
+    ErrorEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+      example:
+        data: null
+        meta: {}
+        errors:
+          - code: validation_error
+            field: name.ar
+            message:
+              ar: الاسم العربي مطلوب
+              en: Arabic name is required
+    PaginationMeta:
+      type: object
+      required: [page, per_page, total, last_page]
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        last_page:
+          type: integer
+    EmptyEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          nullable: true
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    MessageEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: ok
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    HealthEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              example: ok
+    NamedRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+    DictionaryItem:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          $ref: "#/components/schemas/Bilingual"
+    FlashCard:
+      type: object
+      nullable: true
+      description: Null in slice 1. Filled in slice 2 when a sale is current.
+      required: [id, name, ends_at, server_now, sale_price_piasters, remaining_qty, sold_out]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        ends_at:
+          type: string
+          format: date-time
+          description: UTC with a Z suffix.
+        server_now:
+          type: string
+          format: date-time
+        sale_price_piasters:
+          type: integer
+          format: int64
+        remaining_qty:
+          type: integer
+          minimum: 0
+        sold_out:
+          type: boolean
+    ProductCard:
+      type: object
+      required:
+        - id
+        - name
+        - price_from_piasters
+        - available_qty
+        - dietary_tags
+        - allergens
+        - flash
+        - rating_avg
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        brand:
+          $ref: "#/components/schemas/NamedRef"
+        category:
+          $ref: "#/components/schemas/NamedRef"
+        price_from_piasters:
+          type: integer
+          format: int64
+        available_qty:
+          type: integer
+          minimum: 0
+        nearest_expiry_date:
+          type: string
+          format: date
+          nullable: true
+        shelf_life_months:
+          type: integer
+          nullable: true
+        dietary_tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/DictionaryItem"
+        allergens:
+          type: array
+          items:
+            $ref: "#/components/schemas/DictionaryItem"
+        image_url:
+          type: string
+          format: uri
+          nullable: true
+        flash:
+          $ref: "#/components/schemas/FlashCard"
+        rating_avg:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 5
+          example: 0
+    NutritionBlock:
+      type: object
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        sugar:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+        sodium:
+          type: number
+    VariantCard:
+      type: object
+      required: [id, sku, name, price_piasters, available_qty]
+      properties:
+        id:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        net_weight_grams:
+          type: integer
+          nullable: true
+        price_piasters:
+          type: integer
+          format: int64
+        available_qty:
+          type: integer
+          minimum: 0
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                format: int64
+              url:
+                type: string
+                format: uri
+              alt:
+                $ref: "#/components/schemas/Bilingual"
+              sort_order:
+                type: integer
+    ProductDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProductCard"
+        - type: object
+          properties:
+            description:
+              $ref: "#/components/schemas/Bilingual"
+            ingredients:
+              $ref: "#/components/schemas/Bilingual"
+            storage:
+              $ref: "#/components/schemas/Bilingual"
+            country_of_origin:
+              $ref: "#/components/schemas/Bilingual"
+            manufacturer:
+              $ref: "#/components/schemas/Bilingual"
+            food_authority_license:
+              type: string
+              nullable: true
+            certifications:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    $ref: "#/components/schemas/Bilingual"
+            nutrition:
+              type: object
+              properties:
+                serving_size:
+                  type: number
+                serving_unit:
+                  type: string
+                per_100:
+                  $ref: "#/components/schemas/NutritionBlock"
+                per_serving:
+                  $ref: "#/components/schemas/NutritionBlock"
+            variants:
+              type: array
+              items:
+                $ref: "#/components/schemas/VariantCard"
+    ProductCardListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductCard"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ProductDetailEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/ProductDetail"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CategoryNode:
+      type: object
+      required: [id, name, slug, children]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        slug:
+          type: string
+        sort_order:
+          type: integer
+        children:
+          type: array
+          description: Second level only. Children have an empty `children` array.
+          items:
+            $ref: "#/components/schemas/CategoryNode"
+    CategoryListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryNode"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    BrandListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedRef"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Suggestion:
+      type: object
+      description: TRD limits suggestions to product and brand names after normalization. Type distinguishes the match.
+      required: [type, id, name]
+      properties:
+        type:
+          type: string
+          enum: [product, brand]
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+    SuggestionListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Suggestion"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Area:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+    Governorate:
+      type: object
+      required: [id, code, name, areas]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        areas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Area"
+    GovernorateListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Governorate"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        variant_id:
+          type: integer
+          format: int64
+        qty:
+          type: integer
+          minimum: 1
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        unit_price_piasters:
+          type: integer
+          format: int64
+        line_total_piasters:
+          type: integer
+          format: int64
+    Cart:
+      type: object
+      required:
+        - token
+        - items
+        - merchandise_subtotal_piasters
+        - flash_discount_piasters
+        - server_now
+      properties:
+        token:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        merchandise_subtotal_piasters:
+          type: integer
+          format: int64
+          description: After flash sale and before coupon.
+        flash_discount_piasters:
+          type: integer
+          format: int64
+        coupon_code:
+          type: string
+          nullable: true
+          description: Slice 2 preview. Null when no coupon is applied.
+        coupon_discount_piasters:
+          type: integer
+          format: int64
+        shipping_fee_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        eta_min_days:
+          type: integer
+          nullable: true
+        eta_max_days:
+          type: integer
+          nullable: true
+        amount_remaining_for_free_shipping_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        total_piasters:
+          type: integer
+          format: int64
+          nullable: true
+        server_now:
+          type: string
+          format: date-time
+          description: Africa/Cairo offset when showing a selling window.
+    CartEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Cart"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CartItemWrite:
+      type: object
+      required: [variant_id, qty]
+      properties:
+        variant_id:
+          type: integer
+          format: int64
+        qty:
+          type: integer
+          minimum: 1
+    ShippingQuoteRequest:
+      type: object
+      required: [governorate_id]
+      properties:
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: When omitted or unknown, the governorate rate is used. An area rate wins when one exists.
+    AddressInput:
+      type: object
+      required: [governorate_id, line]
+      properties:
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+        line:
+          type: string
+        building:
+          type: string
+          nullable: true
+        floor:
+          type: string
+          nullable: true
+        apartment:
+          type: string
+          nullable: true
+    GuestCustomer:
+      type: object
+      required: [name, mobile]
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        mobile:
+          type: string
+          pattern: "^01[0-9]{9}$"
+        email:
+          type: string
+          format: email
+          nullable: true
+          description: Required by the application when payment_method is paymob.
+    OrderCreate:
+      type: object
+      required: [payment_method]
+      properties:
+        payment_method:
+          type: string
+          enum: [cod, paymob]
+        coupon_code:
+          type: string
+          description: Slice 2. Omit for no coupon.
+        customer:
+          $ref: "#/components/schemas/GuestCustomer"
+        address:
+          $ref: "#/components/schemas/AddressInput"
+        address_id:
+          type: integer
+          format: int64
+          nullable: true
+        save_address:
+          type: boolean
+          description: When true, a signed-in customer stores the new address block.
+    OrderPayment:
+      type: object
+      nullable: true
+      properties:
+        iframe_url:
+          type: string
+          format: uri
+    OrderPlaced:
+      type: object
+      required: [number, status, payment_status, payment_method, total_piasters]
+      properties:
+        number:
+          type: string
+        status:
+          type: string
+          enum: [pending_payment, confirmed]
+        payment_status:
+          type: string
+          enum: [pending, cod_pending]
+        payment_method:
+          type: string
+          enum: [cod, paymob]
+        total_piasters:
+          type: integer
+          format: int64
+        payment:
+          $ref: "#/components/schemas/OrderPayment"
+    OrderPlacedEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/OrderPlaced"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    TrackingItem:
+      type: object
+      required: [name, qty]
+      properties:
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        qty:
+          type: integer
+    Tracking:
+      type: object
+      required: [number, status, payment_status, items]
+      properties:
+        number:
+          type: string
+        status:
+          type: string
+        payment_status:
+          type: string
+        tracking_number:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackingItem"
+    TrackingEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Tracking"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    RegisterRequest:
+      type: object
+      required: [name, password, password_confirmation]
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        mobile:
+          type: string
+          pattern: "^01[0-9]{9}$"
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+    LoginRequest:
+      type: object
+      required: [password]
+      description: One of email or mobile is required. The TRD sample for register shows both fields; login uses the same identity columns.
+      properties:
+        email:
+          type: string
+          format: email
+        mobile:
+          type: string
+          pattern: "^01[0-9]{9}$"
+        password:
+          type: string
+    Customer:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+    AuthEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: object
+          required: [token, customer]
+          properties:
+            token:
+              type: string
+            customer:
+              $ref: "#/components/schemas/Customer"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CustomerEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Customer"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CustomerPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          nullable: true
+        mobile:
+          type: string
+          pattern: "^01[0-9]{9}$"
+          nullable: true
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+    Address:
+      type: object
+      required: [id, governorate_id, line, is_default]
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+          nullable: true
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+        line:
+          type: string
+        building:
+          type: string
+          nullable: true
+        floor:
+          type: string
+          nullable: true
+        apartment:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        is_default:
+          type: boolean
+    AddressWrite:
+      type: object
+      required: [governorate_id, line]
+      properties:
+        label:
+          type: string
+          nullable: true
+        governorate_id:
+          type: integer
+          format: int64
+        area_id:
+          type: integer
+          format: int64
+          nullable: true
+        line:
+          type: string
+        building:
+          type: string
+          nullable: true
+        floor:
+          type: string
+          nullable: true
+        apartment:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        is_default:
+          type: boolean
+    AddressEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Address"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    AddressListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Address"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    CustomerOrderSummary:
+      type: object
+      description: Customer-visible columns of the order snapshot. Cost and batch ids are omitted.
+      required: [number, status, payment_status, payment_method, total_piasters]
+      properties:
+        number:
+          type: string
+        status:
+          type: string
+        payment_status:
+          type: string
+        payment_method:
+          type: string
+          enum: [cod, paymob]
+        total_piasters:
+          type: integer
+          format: int64
+        tracking_number:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    CustomerOrderListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerOrderSummary"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    OrderLine:
+      type: object
+      properties:
+        sku:
+          type: string
+        product_name:
+          $ref: "#/components/schemas/Bilingual"
+        variant_name:
+          $ref: "#/components/schemas/Bilingual"
+        qty:
+          type: integer
+        unit_base_price_piasters:
+          type: integer
+          format: int64
+        unit_sale_price_piasters:
+          type: integer
+          format: int64
+        flash_discount_piasters:
+          type: integer
+          format: int64
+        coupon_discount_piasters:
+          type: integer
+          format: int64
+        line_total_piasters:
+          type: integer
+          format: int64
+    CustomerOrder:
+      allOf:
+        - $ref: "#/components/schemas/CustomerOrderSummary"
+        - type: object
+          properties:
+            merchandise_subtotal_piasters:
+              type: integer
+              format: int64
+            flash_discount_piasters:
+              type: integer
+              format: int64
+            coupon_discount_piasters:
+              type: integer
+              format: int64
+            coupon_code:
+              type: string
+              nullable: true
+            shipping_fee_piasters:
+              type: integer
+              format: int64
+            address_line:
+              type: string
+            lines:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrderLine"
+    CustomerOrderEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/CustomerOrder"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    ReturnRequest:
+      type: object
+      required: [id, type, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum: [cancellation, return]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        reason:
+          type: string
+    ReturnRequestEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/ReturnRequest"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    PaymobWebhook:
+      type: object
+      description: |
+        Paymob TRANSACTION callback. Extra provider fields are allowed.
+        HMAC covers the ordered keys listed on the operation, not a hash of the raw body.
+      required: [obj]
+      properties:
+        obj:
+          type: object
+          additionalProperties: true
+          properties:
+            id:
+              type: integer
+            success:
+              type: boolean
+            pending:
+              type: boolean
+            amount_cents:
+              type: integer
+            currency:
+              type: string
+            order:
+              type: object
+              properties:
+                id:
+                  type: integer
+                merchant_order_id:
+                  type: string
+      additionalProperties: true
+    FlashTodayItem:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          format: int64
+        product_id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        original_price_piasters:
+          type: integer
+          format: int64
+        sale_price_piasters:
+          type: integer
+          format: int64
+        remaining_qty:
+          type: integer
+          minimum: 0
+    FlashToday:
+      type: object
+      required: [id, name, starts_at, ends_at, server_now, products]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          $ref: "#/components/schemas/Bilingual"
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        server_now:
+          type: string
+          format: date-time
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlashTodayItem"
+    FlashTodayEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlashToday"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Banner:
+      type: object
+      required: [id, image_url, alt, sort_order]
+      properties:
+        id:
+          type: integer
+          format: int64
+        image_url:
+          type: string
+          format: uri
+        alt:
+          $ref: "#/components/schemas/Bilingual"
+        link_url:
+          type: string
+          format: uri
+          nullable: true
+        sort_order:
+          type: integer
+    BannerListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Banner"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Page:
+      type: object
+      required: [key, title, body]
+      properties:
+        key:
+          type: string
+          enum: [about, returns, shipping, contact]
+        title:
+          $ref: "#/components/schemas/Bilingual"
+        body:
+          $ref: "#/components/schemas/Bilingual"
+    PageEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Page"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Faq:
+      type: object
+      required: [id, question, answer, sort_order]
+      properties:
+        id:
+          type: integer
+          format: int64
+        question:
+          $ref: "#/components/schemas/Bilingual"
+        answer:
+          $ref: "#/components/schemas/Bilingual"
+        sort_order:
+          type: integer
+    FaqListEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Faq"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"
+    Contact:
+      type: object
+      properties:
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        whatsapp:
+          type: string
+          nullable: true
+        whatsapp_url:
+          type: string
+          format: uri
+          nullable: true
+          example: https://wa.me/201000000000
+    ContactEnvelope:
+      type: object
+      required: [data, meta, errors]
+      properties:
+        data:
+          $ref: "#/components/schemas/Contact"
+        meta:
+          type: object
+        errors:
+          type: array
+          maxItems: 0
+          items:
+            $ref: "#/components/schemas/ErrorItem"

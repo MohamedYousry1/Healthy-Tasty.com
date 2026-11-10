@@ -1,0 +1,31 @@
+# Specs
+
+العقد المعتمد يبقى في جذر المستودع:
+
+| الوثيقة | الدور |
+|---|---|
+| `healthy-food-ecommerce-spec.md` | قصص المستخدم والأولوية الأصلية |
+| `healthy-food-ecommerce-prd.md` | ماذا يُبنى، قواعد البيع، وما يُؤجَّل |
+| `healthy-food-ecommerce-trd.md` | كيف يُبنى: Docker، الجداول، المسارات، Redis، Paymob |
+
+المجلدات تحت `docs/` مشتقة من الـ TRD لترتيب البناء. عند تعارض، الـ TRD هو المرجع.
+
+| المسار | المحتوى |
+|---|---|
+| `docs/planning/phases/` | نطاق كل شريحة تسليم وقبولها |
+| `docs/planning/tasks/` | ترتيب المهام داخل الشريحة، بالإضافة إلى الأساس الخلفي والشحن |
+| `docs/api/openapi-customer.yaml` | عقد المسارات العامة ومسارات العميل |
+| `docs/api/openapi-admin.yaml` | عقد مسارات الأدمن |
+| `docs/api/CUSTOMER_API_SPEC.md` | شرح عقد العميل للقارئ |
+| `docs/reviews/` | تقارير تُكتب عند تشغيل سكربتات الشريحة |
+
+بعد إغلاق مهام شريحة كاملة:
+
+```powershell
+.\scripts\review-phase.ps1 -Phase 1
+.\scripts\test-phase.ps1 -Phase 1
+```
+
+الأول يكتب `docs/reviews/phase-1-feedback.md` ويقارن المهام والكود بقبول الـ TRD والـ PRD. الثاني يكتب `docs/reviews/phase-1-test.md` ويشغّل اختبارات Pest للمجموعة `phase1` ثم يراجع أخطاء العقد وتجربة استخدام الـ API. استبدل الرقم للشريحة 2 أو 3. الشريحة 1 تضم مهام `BACKEND.md` و`SHIPPING_INTEGRATION.md`.
+
+أسماء الملفات `phase-1` و `phase-2` و `phase-3` هي شرائح الـ MVP في قسم 15 من الـ TRD. مرحلة المنتج المؤجّلة (مراجعات، أدوار، شركات شحن، ولاء) تبقى خارج هذه الملفات.
