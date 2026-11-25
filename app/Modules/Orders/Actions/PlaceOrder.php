@@ -82,17 +82,36 @@ final class PlaceOrder
                 }
                 $snapshots[] = $this->catalog->variantSnapshot($item->product_variant_id);
             }
+            $orderCode = trim((string) ($input['coupon_code'] ?? ''));
+            if ($cart->coupon_code && $orderCode !== '' && MarketingGateway::normalizeCode($cart->coupon_code) !== MarketingGateway::normalizeCode($orderCode)) {
+                throw new BusinessException('coupon_limit', [
+                    'ar' => 'لا يمكن تطبيق أكثر من كوبون',
+                    'en' => 'Only one coupon can be applied',
+                ], 422, 'coupon_code');
+            }
+            $this->marketing->bindCheckout($orderCode !== '' ? $orderCode : null, $customer?->id, $address['mobile'] ?? null, true);
             $priced = $this->marketing->priceLines(array_map(fn ($snap, $item) => [
                 'price_piasters' => $snap->price_piasters,
                 'qty' => $item->qty,
+                'variant_id' => $item->product_variant_id,
+                'product_id' => $snap->product->id,
+                'category_id' => $snap->product->category_id,
+                'brand_id' => $snap->product->brand_id,
             ], $snapshots, $cart->items->all()));
+            $summary = $this->marketing->checkoutSummary();
 
             $merchandise = 0;
             foreach ($cart->items as $index => $item) {
                 $merchandise += $priced[$index]['unit_sale'] * $item->qty;
             }
             $quote = $this->shipping->quote($address['governorate_id'], $address['area_id'], $merchandise);
-            $total = $merchandise + $quote->fee_piasters;
+            $shipping = $quote->fee_piasters;
+            $couponDiscount = (int) $summary['coupon_discount'];
+            if ($summary['free_shipping']) {
+                $couponDiscount = $shipping;
+                $shipping = 0;
+            }
+            $total = $merchandise - (int) $summary['coupon_discount'] + $shipping;
             StoreSetting::query()->whereKey(1)->lockForUpdate()->first();
             $number = $this->nextNumber();
             $governorate = Governorate::query()->findOrFail($address['governorate_id']);
@@ -120,9 +139,11 @@ final class PlaceOrder
                     'mobile' => $address['mobile'],
                 ],
                 'merchandise_subtotal_piasters' => $merchandise,
-                'flash_discount_piasters' => 0,
-                'coupon_discount_piasters' => 0,
-                'shipping_fee_piasters' => $quote->fee_piasters,
+                'flash_discount_piasters' => (int) $summary['flash_discount'],
+                'coupon_discount_piasters' => $couponDiscount,
+                'coupon_id' => $summary['coupon_id'],
+                'coupon_code' => $summary['coupon_code'],
+                'shipping_fee_piasters' => $shipping,
                 'total_piasters' => $total,
                 'reservation_expires_at' => $method === 'paymob' ? now()->addMinutes($settings->reservation_minutes) : null,
                 'confirmed_at' => $method === 'cod' ? now() : null,
@@ -144,11 +165,13 @@ final class PlaceOrder
                     'unit_sale_price_piasters' => $price['unit_sale'],
                     'flash_discount_piasters' => $price['flash_discount'],
                     'coupon_discount_piasters' => $price['coupon_discount'],
-                    'line_total_piasters' => $price['unit_sale'] * $item->qty,
+                    'line_total_piasters' => $price['unit_sale'] * $item->qty - $price['coupon_discount'],
+                    'flash_sale_item_id' => $price['flash_sale_item_id'],
                 ]);
                 $this->inventory->reserve($line);
             }
 
+            $this->marketing->forOrder($order);
             $this->marketing->reservePromotions();
             if ($method === 'cod') {
                 $this->inventory->commit($order);
@@ -173,7 +196,9 @@ final class PlaceOrder
                 $payment = ['iframe_url' => $this->paymob->iframeFor($order->fresh(['lines']))];
             } catch (\Throwable $exception) {
                 DB::transaction(function () use ($order) {
-                    $this->inventory->release($order->fresh());
+                    $fresh = $order->fresh();
+                    $this->inventory->release($fresh);
+                    $this->marketing->forOrder($fresh);
                     $this->marketing->releasePromotions();
                     $order->update(['status' => 'payment_failed', 'payment_status' => 'failed']);
                     $order->payments()->update(['status' => 'failed']);

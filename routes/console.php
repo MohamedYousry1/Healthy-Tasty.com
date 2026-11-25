@@ -9,4 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('reservations:release')->everyMinute();
+Schedule::command('flash-sales:sync-status')->everyMinute();
 Schedule::command('catalog:rebuild-best-selling')->everyFifteenMinutes();

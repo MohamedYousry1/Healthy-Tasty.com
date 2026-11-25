@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cart extends Model
 {
-    protected $fillable = ['token', 'customer_id', 'expires_at'];
+    protected $fillable = ['token', 'customer_id', 'coupon_code', 'expires_at'];
 
     protected function casts(): array
     {

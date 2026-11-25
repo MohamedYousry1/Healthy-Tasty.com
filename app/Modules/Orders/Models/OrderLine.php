@@ -11,6 +11,11 @@ class OrderLine extends Model
         'qty', 'unit_base_price_piasters', 'unit_sale_price_piasters', 'flash_discount_piasters', 'coupon_discount_piasters', 'line_total_piasters', 'flash_sale_item_id',
     ];
 
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public function allocations()
     {
         return $this->hasMany(OrderAllocation::class);

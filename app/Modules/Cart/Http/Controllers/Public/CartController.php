@@ -50,6 +50,21 @@ class CartController extends Controller
         return ApiResponse::ok($carts->present($cart));
     }
 
+    public function applyCoupon(Request $request, CartService $carts): JsonResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:50']]);
+        $cart = $carts->applyCoupon($this->cart($request, $carts), $data['code']);
+
+        return ApiResponse::ok($carts->present($cart));
+    }
+
+    public function removeCoupon(Request $request, CartService $carts): JsonResponse
+    {
+        $cart = $carts->removeCoupon($this->cart($request, $carts));
+
+        return ApiResponse::ok($carts->present($cart));
+    }
+
     public function quote(Request $request, CartService $carts): JsonResponse
     {
         $data = $request->validate([

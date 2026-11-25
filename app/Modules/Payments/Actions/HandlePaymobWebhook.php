@@ -55,6 +55,7 @@ final class HandlePaymobWebhook
             $currency = (string) ($obj['currency'] ?? '');
             if ($success && ($amount !== (int) $order->total_piasters || $currency !== 'EGP')) {
                 $this->inventory->release($order);
+                $this->marketing->forOrder($order);
                 $this->marketing->releasePromotions();
                 $order->update(['payment_status' => 'review']);
                 $payment->update(['status' => 'review']);
@@ -63,6 +64,7 @@ final class HandlePaymobWebhook
             }
             if ($success) {
                 $this->inventory->commit($order);
+                $this->marketing->forOrder($order);
                 $this->marketing->commitPromotions();
                 $order->update(['status' => 'confirmed', 'payment_status' => 'paid', 'confirmed_at' => now()]);
                 $payment->update(['status' => 'paid']);
@@ -76,6 +78,7 @@ final class HandlePaymobWebhook
                 return;
             }
             $this->inventory->release($order);
+            $this->marketing->forOrder($order);
             $this->marketing->releasePromotions();
             $order->update(['status' => 'payment_failed', 'payment_status' => 'failed']);
             $payment->update(['status' => 'failed']);

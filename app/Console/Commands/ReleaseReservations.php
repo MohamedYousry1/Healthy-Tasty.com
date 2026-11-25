@@ -28,6 +28,7 @@ class ReleaseReservations extends Command
                         return;
                     }
                     $inventory->release($locked);
+                    $marketing->forOrder($locked);
                     $marketing->releasePromotions();
                     $locked->update(['status' => 'payment_failed', 'payment_status' => 'failed']);
                     $locked->payments()->update(['status' => 'failed']);

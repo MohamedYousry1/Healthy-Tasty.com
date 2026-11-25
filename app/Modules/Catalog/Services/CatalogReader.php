@@ -9,13 +9,14 @@ use App\Modules\Catalog\Models\DietaryTag;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Inventory\Services\InventoryGateway;
+use App\Modules\Marketing\Services\MarketingGateway;
 use App\Shared\Locale\ArabicNormalizer;
 use App\Shared\Locale\BilingualData;
 use Illuminate\Support\Facades\Cache;
 
 final class CatalogReader
 {
-    public function __construct(private InventoryGateway $inventory) {}
+    public function __construct(private InventoryGateway $inventory, private MarketingGateway $marketing) {}
 
     public function categories(): array
     {
@@ -268,6 +269,7 @@ final class CatalogReader
         }
         $card['available_qty'] = $qty;
         $card['nearest_expiry_date'] = $nearest;
+        $card = $this->marketing->overlayCard($card);
         unset($card['variant_ids']);
 
         return $card;

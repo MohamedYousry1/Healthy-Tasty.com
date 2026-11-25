@@ -42,6 +42,7 @@ final class OrderWorkflow
         return DB::transaction(function () use ($order, $reason) {
             $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             $this->inventory->release($order);
+            $this->marketing->forOrder($order);
             $this->marketing->releasePromotions();
             $paymentStatus = $order->payment_status;
             if ($order->payment_method === 'cod' && $paymentStatus === 'cod_pending') {
