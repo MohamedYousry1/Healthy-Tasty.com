@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Admin\CatalogAdminController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductExchangeController;
 use App\Modules\Catalog\Http\Controllers\Public\CatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,8 @@ Route::middleware(['auth:admin', 'ability:admin', 'permission:catalog.manage,adm
     Route::get('/admin/allergens', [CatalogAdminController::class, 'allergens']);
     Route::get('/admin/dietary-tags', [CatalogAdminController::class, 'dietaryTags']);
     Route::get('/admin/products', [CatalogAdminController::class, 'products']);
+    Route::post('/admin/products/import', [ProductExchangeController::class, 'import']);
+    Route::get('/admin/products/export', [ProductExchangeController::class, 'export']);
     Route::post('/admin/products', [CatalogAdminController::class, 'storeProduct']);
     Route::get('/admin/products/{id}', [CatalogAdminController::class, 'showProduct'])->whereNumber('id');
     Route::patch('/admin/products/{id}', [CatalogAdminController::class, 'updateProduct'])->whereNumber('id');

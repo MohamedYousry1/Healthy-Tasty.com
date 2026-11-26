@@ -31,6 +31,29 @@ final class ProductWriter
         });
     }
 
+    public function import(array $input): Product
+    {
+        return DB::transaction(function () use ($input) {
+            $product = Product::query()->create($this->attributes($input));
+            $this->syncRelations($product, $input);
+            foreach ($input['variants'] ?? [] as $variant) {
+                $name = BilingualData::requireBoth($variant['name'] ?? null, 'name');
+                $product->variants()->create([
+                    'sku' => $variant['sku'],
+                    'name_ar' => $name['ar'],
+                    'name_en' => $name['en'],
+                    'net_weight_grams' => $variant['net_weight_grams'] ?? null,
+                    'price_piasters' => (int) $variant['price_piasters'],
+                    'reorder_qty' => (int) ($variant['reorder_qty'] ?? 0),
+                    'is_active' => $variant['is_active'] ?? true,
+                ]);
+            }
+            Cache::forget('catalog:product:'.$product->id);
+
+            return $product->fresh(['variants', 'nutrition', 'allergens', 'dietaryTags']);
+        });
+    }
+
     public function update(Product $product, array $input, ?int $adminId): Product
     {
         return DB::transaction(function () use ($product, $input, $adminId) {

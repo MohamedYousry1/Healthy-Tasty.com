@@ -197,8 +197,9 @@ final class OrderWorkflow
             $rows .= '<tr><td>'.e($line->product_name_ar).' / '.e($line->product_name_en).'</td><td>'.(int) $line->qty.'</td><td>'.Piasters::display((int) $line->line_total_piasters).'</td></tr>';
         }
         $address = e(($order->address_snapshot['governorate']['ar'] ?? '').' '.($order->address_snapshot['area']['ar'] ?? '').' '.$order->address_line);
+        $tax = number_format(((int) StoreSetting::current()->tax_rate_bp) / 100, 2, '.', '');
 
-        return '<!doctype html><html><body><h1>'.e($order->number).'</h1><p>'.$address.'</p><table>'.$rows.'</table><p>Shipping '.Piasters::display((int) $order->shipping_fee_piasters).'</p><p>Total '.Piasters::display((int) $order->total_piasters).'</p></body></html>';
+        return '<!doctype html><html><body><h1>'.e($order->number).'</h1><p>'.$address.'</p><table>'.$rows.'</table><p>Shipping '.Piasters::display((int) $order->shipping_fee_piasters).'</p><p>Tax rate '.$tax.'%</p><p>Total '.Piasters::display((int) $order->total_piasters).'</p></body></html>';
     }
 
     public function waybill(Order $order): string

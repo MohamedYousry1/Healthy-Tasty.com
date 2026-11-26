@@ -15,6 +15,7 @@ foreach ([
     'Payments',
     'Content',
     'Marketing',
+    'Reporting',
 ] as $module) {
     require app_path("Modules/{$module}/Routes/api.php");
 }

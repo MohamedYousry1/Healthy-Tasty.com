@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Modules\Catalog\Models\Allergen;
 use App\Modules\Catalog\Models\DietaryTag;
+use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\StoreSetting;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Shipping\Models\Governorate;
@@ -78,10 +79,22 @@ class DatabaseSeeder extends Seeder
             'currency' => 'EGP',
             'reservation_minutes' => 15,
             'return_window_hours' => 48,
+            'phone' => '01000000000',
+            'email' => 'hello@healthy-testy.local',
+            'whatsapp' => '201000000000',
             'cod_enabled' => true,
             'paymob_enabled' => true,
             'tax_rate_bp' => 0,
         ]);
+
+        foreach (['about', 'returns', 'shipping', 'contact'] as $key) {
+            Page::query()->updateOrCreate(['key' => $key], [
+                'title_ar' => $key,
+                'title_en' => $key,
+                'body_ar' => $key,
+                'body_en' => $key,
+            ]);
+        }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $names = [

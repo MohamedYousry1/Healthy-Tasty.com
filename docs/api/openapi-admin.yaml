@@ -1922,6 +1922,8 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: true
+              description: No fields are required. An empty object opens the session for the acting admin.
       responses:
         "422":
           $ref: "#/components/responses/Unprocessable"
@@ -3907,17 +3909,52 @@ components:
               maxItems: 20
               items:
                 type: object
+                properties:
+                  variant_id:
+                    type: integer
+                    format: int64
+                  sku:
+                    type: string
+                  available_qty:
+                    type: integer
+                  reorder_qty:
+                    type: integer
             expiring:
               type: array
               maxItems: 20
               description: First 20 batches expiring within 30 days.
               items:
                 type: object
+                properties:
+                  batch_id:
+                    type: integer
+                    format: int64
+                  variant_id:
+                    type: integer
+                    format: int64
+                  sku:
+                    type: string
+                  expires_on:
+                    type: string
+                    format: date
+                  qty_on_hand:
+                    type: integer
             top_products:
               type: array
               maxItems: 5
               items:
                 type: object
+                properties:
+                  product_id:
+                    type: integer
+                    format: int64
+                  name:
+                    $ref: "#/components/schemas/Bilingual"
+                  qty:
+                    type: integer
+                  sales_piasters:
+                    type: integer
+                    format: int64
         meta:
           type: object
         errors:
@@ -4066,6 +4103,33 @@ components:
                   type: array
                   items:
                     type: object
+                    properties:
+                      id:
+                        type: integer
+                        format: int64
+                      label:
+                        type: string
+                        nullable: true
+                      line:
+                        type: string
+                      building:
+                        type: string
+                        nullable: true
+                      floor:
+                        type: string
+                        nullable: true
+                      apartment:
+                        type: string
+                        nullable: true
+                      governorate_id:
+                        type: integer
+                        format: int64
+                      area_id:
+                        type: integer
+                        format: int64
+                        nullable: true
+                      is_default:
+                        type: boolean
                 order_numbers:
                   type: array
                   items:

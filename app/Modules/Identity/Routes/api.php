@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\Admin\AdminAuthController;
+use App\Modules\Identity\Http\Controllers\Admin\CustomerAdminController;
 use App\Modules\Identity\Http\Controllers\Public\AuthController;
 use App\Modules\Identity\Http\Controllers\Public\CustomerController;
 use Illuminate\Support\Facades\Route;
@@ -26,4 +27,9 @@ Route::post('/admin/auth/login', [AdminAuthController::class, 'login'])->middlew
 Route::middleware(['auth:admin', 'ability:admin'])->group(function () {
     Route::post('/admin/auth/logout', [AdminAuthController::class, 'logout']);
     Route::get('/admin/me', [AdminAuthController::class, 'me']);
+});
+
+Route::middleware(['auth:admin', 'ability:admin', 'permission:orders.manage,admin'])->group(function () {
+    Route::get('/admin/customers', [CustomerAdminController::class, 'index']);
+    Route::get('/admin/customers/{id}', [CustomerAdminController::class, 'show'])->whereNumber('id');
 });

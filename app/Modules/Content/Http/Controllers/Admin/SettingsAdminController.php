@@ -35,6 +35,7 @@ class SettingsAdminController extends Controller
             'tax_rate_bp' => $request->input('tax_rate_bp', $settings->tax_rate_bp),
         ]);
         Cache::forget('store:public');
+        Cache::forget('content:contact');
 
         return ApiResponse::ok($this->card($settings->fresh()));
     }

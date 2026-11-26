@@ -17,7 +17,7 @@
 تُطلب بإصدارات تدعم Laravel 13:
 
 - [x] الشريحة 1: `laravel/framework ^13.0`, `laravel/sanctum`, `spatie/laravel-permission`, `google/auth`.
-- [ ] الشريحة 3: `maatwebsite/excel`, `barryvdh/laravel-dompdf`.
+- [x] الشريحة 3: `maatwebsite/excel`, `barryvdh/laravel-dompdf`.
 - [ ] تطوير: `pestphp/pest`, `pest-plugin-laravel`, `laravel/pint`.
 - [x] بلا `predis`، وبلا جدول `cache`، وبلا Sanctum cookies، وبلا Scout، وبلا باكدج وحدات، وبلا وسيط Paymob. عميل HTTP المدمج يستدعي Paymob. الطابور `database`.
 
