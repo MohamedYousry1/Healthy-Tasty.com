@@ -1,0 +1,43 @@
+$kind: http-example
+name: Up to 10 suggestions. The TRD does not publish a field list beyond the suggestion payload for `q`; each item is a product or brand name match.
+request:
+  url: "{{baseUrl}}/search/suggestions?q=string"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    q: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "type": "brand",
+            "id": 2035,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          },
+          {
+            "type": "product",
+            "id": 8804,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,42 @@
+$kind: http-example
+name: "`read_at` set."
+request:
+  url: "{{baseUrl}}/admin/notifications/:id/read"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 2785,
+          "type": "expiry_60",
+          "subject_type": "string",
+          "subject_id": 3623,
+          "alert_on": "1995-05-20",
+          "title": "string",
+          "body": "string",
+          "read_at": "2025-02-25T20:52:41.440Z"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

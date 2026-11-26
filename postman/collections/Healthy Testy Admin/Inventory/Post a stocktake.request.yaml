@@ -1,0 +1,14 @@
+$kind: http-request
+description: Writes an `adjustment` movement for the difference between counted and system quantity, then sets status `posted`.
+url: "{{baseUrl}}/admin/stocktakes/:id/post"
+method: POST
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Post a stocktake.resources/examples
+order: 10000

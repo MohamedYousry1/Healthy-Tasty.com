@@ -1,0 +1,59 @@
+$kind: http-example
+name: Variant created. Catalog version incremented.
+request:
+  url: "{{baseUrl}}/admin/products/:id/variants"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "sku": "string",
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "price_piasters": 2524,
+        "net_weight_grams": 5167,
+        "reorder_qty": 0,
+        "is_active": false
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "sku": "string",
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "price_piasters": 3047,
+          "net_weight_grams": 6365,
+          "reorder_qty": 0,
+          "is_active": true,
+          "id": 6714
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

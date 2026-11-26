@@ -1,0 +1,51 @@
+$kind: http-example
+name: Snapshot totals.
+request:
+  url: "{{baseUrl}}/admin/flash-sales/:id/report"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "qty_sold": 7548,
+          "qty_remaining": 3945,
+          "revenue_piasters": 9754,
+          "items": [
+            {
+              "variant_id": 1171,
+              "qty_sold": 3943,
+              "qty_remaining": 4233,
+              "revenue_piasters": 8655
+            },
+            {
+              "variant_id": 1325,
+              "qty_sold": 7802,
+              "qty_remaining": 6703,
+              "revenue_piasters": 6619
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

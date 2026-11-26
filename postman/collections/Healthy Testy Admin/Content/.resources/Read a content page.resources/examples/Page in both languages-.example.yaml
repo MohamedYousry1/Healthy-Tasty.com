@@ -1,0 +1,43 @@
+$kind: http-example
+name: Page in both languages.
+request:
+  url: "{{baseUrl}}/admin/pages/:key"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: key
+      value: returns
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "key": "string",
+          "title": {
+            "ar": "string",
+            "en": "string"
+          },
+          "body": {
+            "ar": "string",
+            "en": "string"
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

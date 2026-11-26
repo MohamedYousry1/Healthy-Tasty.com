@@ -1,0 +1,28 @@
+$kind: http-example
+name: HTML document.
+request:
+  url: "{{baseUrl}}/admin/orders/:number/invoice"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: text/html
+  pathVariables:
+    - key: number
+      value: string
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: text/html
+  body:
+    type: text
+    content: string
+order: 1000

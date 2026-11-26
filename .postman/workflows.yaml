@@ -1,0 +1,10 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../docs/api/openapi-customer.yaml
+      collection: ../postman/collections/Healthy Testy Customer
+      options:
+        folderStrategy: Tags
+    - spec: ../docs/api/openapi-admin.yaml
+      collection: ../postman/collections/Healthy Testy Admin
+      options:
+        folderStrategy: Tags

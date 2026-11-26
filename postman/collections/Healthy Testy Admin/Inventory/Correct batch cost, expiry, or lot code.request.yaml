@@ -1,0 +1,23 @@
+$kind: http-request
+description: On-hand quantity changes go through movements, not this patch, so every delta stays in `stock_movements`.
+url: "{{baseUrl}}/admin/batches/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "lot_code": "string",
+      "expires_on": "2024-05-05",
+      "unit_cost_piasters": 5006
+    }
+settings: {}
+examples: ./.resources/Correct batch cost, expiry, or lot code.resources/examples
+order: 3000

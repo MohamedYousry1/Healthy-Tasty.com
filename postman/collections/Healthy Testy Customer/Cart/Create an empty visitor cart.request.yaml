@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/cart"
+method: POST
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Create an empty visitor cart.resources/examples
+order: 1000

@@ -1,0 +1,58 @@
+$kind: http-example
+name: Settings saved.
+request:
+  url: "{{baseUrl}}/admin/settings"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "store_name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "phone": "string",
+        "email": "qzueQ71-AXHt@KmCiyHXa.yfzv",
+        "whatsapp": "string",
+        "free_shipping_threshold_piasters": 4672,
+        "reservation_minutes": 9778,
+        "return_window_hours": 4577,
+        "cod_enabled": false,
+        "paymob_enabled": false,
+        "tax_rate_bp": 4194
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "store_name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "currency": "EGP",
+          "phone": "string",
+          "email": "69hn@kTcQjWQtZWleXaLgAWSRSEEFsqcBoyK.qe",
+          "whatsapp": "string",
+          "free_shipping_threshold_piasters": 8456,
+          "reservation_minutes": 15,
+          "return_window_hours": 48,
+          "cod_enabled": true,
+          "paymob_enabled": false,
+          "tax_rate_bp": 0
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

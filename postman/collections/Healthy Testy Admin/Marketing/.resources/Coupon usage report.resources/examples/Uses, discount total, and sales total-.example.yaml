@@ -1,0 +1,37 @@
+$kind: http-example
+name: Uses, discount total, and sales total.
+request:
+  url: "{{baseUrl}}/admin/coupons/:id/report"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "uses": 12,
+          "discount_total_piasters": 84000,
+          "sales_total_piasters": 640000
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

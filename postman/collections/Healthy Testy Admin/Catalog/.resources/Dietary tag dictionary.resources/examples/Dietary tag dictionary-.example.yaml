@@ -1,0 +1,53 @@
+$kind: http-example
+name: Dietary tag dictionary.
+request:
+  url: "{{baseUrl}}/admin/dietary-tags"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 6043,
+            "code": "string",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          },
+          {
+            "id": 5253,
+            "code": "string",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

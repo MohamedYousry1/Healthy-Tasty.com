@@ -1,0 +1,78 @@
+$kind: http-example
+name: Code `unauthenticated`.
+request:
+  url: "{{baseUrl}}/admin/products/:id/images"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: image
+        src: ""
+        description: "(Required) "
+      - type: text
+        key: product_variant_id
+        value: "7407"
+        description: ""
+      - type: text
+        key: alt_ar
+        value: string
+        description: ""
+      - type: text
+        key: alt_en
+        value: string
+        description: ""
+      - type: text
+        key: sort_order
+        value: "5179"
+        description: ""
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 2000

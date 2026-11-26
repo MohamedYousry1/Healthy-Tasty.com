@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/faqs"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Active FAQs in both languages.resources/examples
+order: 2000

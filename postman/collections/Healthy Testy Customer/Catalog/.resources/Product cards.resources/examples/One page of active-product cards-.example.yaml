@@ -1,0 +1,103 @@
+$kind: http-example
+name: One page of active-product cards.
+request:
+  url: "{{baseUrl}}/products?q=string&category_id=6328&brand_id=6328&dietary_tag_ids[]=4398&dietary_tag_ids[]=9374&exclude_allergen_ids[]=4398&exclude_allergen_ids[]=9374&price_min_piasters=4787&price_max_piasters=4787&sort=cheapest&page=1&per_page=20"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    - key: q
+      value: string
+    - key: category_id
+      value: "6328"
+    - key: brand_id
+      value: "6328"
+    - key: dietary_tag_ids[]
+      value: "4398"
+    - key: dietary_tag_ids[]
+      value: "9374"
+    - key: exclude_allergen_ids[]
+      value: "4398"
+    - key: exclude_allergen_ids[]
+      value: "9374"
+    - key: price_min_piasters
+      value: "4787"
+    - key: price_max_piasters
+      value: "4787"
+    - key: sort
+      value: cheapest
+    - key: page
+      value: "1"
+    - key: per_page
+      value: "20"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 15,
+            "name": {
+              "ar": "لوز محمص",
+              "en": "Roasted almonds"
+            },
+            "brand": {
+              "id": 3,
+              "name": {
+                "ar": "هيلثي",
+                "en": "Healthy"
+              }
+            },
+            "category": {
+              "id": 2,
+              "name": {
+                "ar": "مكسرات",
+                "en": "Nuts"
+              }
+            },
+            "price_from_piasters": 8500,
+            "available_qty": 30,
+            "nearest_expiry_date": "2027-02-01",
+            "shelf_life_months": null,
+            "dietary_tags": [
+              {
+                "id": 2,
+                "code": "vegan",
+                "name": {
+                  "ar": "نباتي",
+                  "en": "Vegan"
+                }
+              }
+            ],
+            "allergens": [
+              {
+                "id": 1,
+                "code": "nuts",
+                "name": {
+                  "ar": "مكسرات",
+                  "en": "Nuts"
+                }
+              }
+            ],
+            "image_url": "http://localhost:8000/storage/products/15/a.webp",
+            "flash": null,
+            "rating_avg": 0
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total": 1,
+          "last_page": 1
+        },
+        "errors": []
+      }
+order: 1000

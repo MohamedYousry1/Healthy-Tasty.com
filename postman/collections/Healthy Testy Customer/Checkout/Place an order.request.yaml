@@ -1,0 +1,53 @@
+$kind: http-request
+description: |
+  Guest or customer. Requires `X-Cart-Token` and `Idempotency-Key`.
+  The same key, actor, and body hash returns the stored response. A different body returns 409 `idempotency_conflict`.
+  Rate limit 10 requests per minute.
+
+  Guest sends `customer` and `address`. A signed-in customer sends `address_id`, or a new `address` saved when `save_address` is true.
+  Email on the guest is required when `payment_method` is `paymob`.
+  Slice 2 adds optional `coupon_code`. Omitting it means no coupon.
+
+  COD commits the oldest non-expired batch in the same transaction and returns `confirmed` / `cod_pending`.
+  Paymob reserves stock and promotions, leaves the order `pending_payment`, and returns an iframe URL.
+  Two concurrent orders on the last unit: one succeeds, the other gets `stock_unavailable`.
+url: "{{baseUrl}}/orders"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Idempotency-Key
+    value: string
+    disabled: false
+    description: (Required) Required on order creation. Same actor and same body hash replays the stored response. A different body returns 409.
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "payment_method": "cod",
+      "customer": {
+        "name": "Soha",
+        "mobile": "01000000000",
+        "email": null
+      },
+      "address": {
+        "governorate_id": 1,
+        "area_id": 12,
+        "line": "شارع التسعين",
+        "building": "5",
+        "floor": "2",
+        "apartment": "3"
+      },
+      "address_id": null
+    }
+auth:
+  type: noauth
+settings: {}
+examples: ./.resources/Place an order.resources/examples
+order: 1000

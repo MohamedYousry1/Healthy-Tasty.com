@@ -1,0 +1,33 @@
+$kind: http-request
+description: |
+  The client sends `batch_id` and `counted_qty`.
+  The server writes `system_qty` from the batch at record time.
+  The TRD names both stored columns and this route.
+url: "{{baseUrl}}/admin/stocktakes/:id/lines"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "lines": [
+        {
+          "batch_id": 8841,
+          "counted_qty": 3824
+        },
+        {
+          "batch_id": 1925,
+          "counted_qty": 2413
+        }
+      ]
+    }
+settings: {}
+examples: ./.resources/Record counted quantities.resources/examples
+order: 9000

@@ -1,0 +1,174 @@
+$kind: http-example
+name: Code `unauthenticated`.
+request:
+  url: "{{baseUrl}}/admin/products/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "category_id": 1650,
+        "brand_id": 9785,
+        "status": "active",
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "description": {
+          "ar": "string",
+          "en": "string"
+        },
+        "ingredients": {
+          "ar": "string",
+          "en": "string"
+        },
+        "storage": {
+          "ar": "string",
+          "en": "string"
+        },
+        "country_of_origin": {
+          "ar": "string",
+          "en": "string"
+        },
+        "manufacturer": {
+          "ar": "string",
+          "en": "string"
+        },
+        "food_authority_license": "string",
+        "expiry_display": "nearest_batch",
+        "shelf_life_months": 4690,
+        "allergen_ids": [
+          331,
+          7259
+        ],
+        "dietary_tag_ids": [
+          5938,
+          1115
+        ],
+        "certifications": [
+          {
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          },
+          {
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          }
+        ],
+        "nutrition": {
+          "serving_size": 4499.270047526807,
+          "serving_unit": "string",
+          "per_100": {
+            "calories": 2054.193418007344,
+            "protein": 4942.010780796409,
+            "carbs": 4814.74191416055,
+            "sugar": 9112.538506742567,
+            "fat": 2836.99065214023,
+            "fiber": 6951.753576286137,
+            "sodium": 369.55910269171
+          },
+          "per_serving": {
+            "calories": 5199.792825151235,
+            "protein": 9200.467991176993,
+            "carbs": 5230.924510397017,
+            "sugar": 1502.2290032356977,
+            "fat": 4213.8952924869955,
+            "fiber": 3930.639335885644,
+            "sodium": 1856.7652557976544
+          }
+        },
+        "variants": [
+          {
+            "sku": "string",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "price_piasters": 194,
+            "net_weight_grams": 8370,
+            "reorder_qty": 0,
+            "is_active": false
+          },
+          {
+            "sku": "string",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "price_piasters": 4321,
+            "net_weight_grams": 8316,
+            "reorder_qty": 0,
+            "is_active": true
+          }
+        ],
+        "meta_title": {
+          "ar": "string",
+          "en": "string"
+        },
+        "meta_description": {
+          "ar": "string",
+          "en": "string"
+        }
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 2000

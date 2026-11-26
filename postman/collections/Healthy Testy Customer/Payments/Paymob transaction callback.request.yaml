@@ -1,0 +1,40 @@
+$kind: http-request
+description: |
+  No session. Authenticity is the `hmac` query parameter, compared with `hash_equals` to HMAC-SHA512 of the concatenated callback fields in TRD section 12.
+  Boolean values are the lowercase strings `true` and `false`.
+  Field order: amount_cents, created_at, currency, error_occured, has_parent_transaction, obj.id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success.
+  A bad signature returns 401 and does not change the order.
+  Rate limit 60 requests per minute.
+  If the database is unavailable the response is 500 so Paymob retries.
+  The browser return URL is not a status source.
+url: "{{baseUrl}}/payments/paymob/webhook?hmac=string"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+queryParams:
+  - key: hmac
+    value: string
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "obj": {
+        "id": 9921,
+        "success": true,
+        "pending": true,
+        "amount_cents": 769,
+        "currency": "string",
+        "order": {
+          "id": 9008,
+          "merchant_order_id": "string"
+        },
+        "key_0": 9635,
+        "key_1": 4745
+      }
+    }
+settings: {}
+examples: ./.resources/Paymob transaction callback.resources/examples
+order: 1000

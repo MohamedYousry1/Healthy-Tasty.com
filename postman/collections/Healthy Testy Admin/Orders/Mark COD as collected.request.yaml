@@ -1,0 +1,14 @@
+$kind: http-request
+description: Moves payment status from `cod_pending` to `cod_collected`. Permission is `payments.view`.
+url: "{{baseUrl}}/admin/orders/:number/cod-collected"
+method: PATCH
+headers:
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Mark COD as collected.resources/examples
+order: 7000

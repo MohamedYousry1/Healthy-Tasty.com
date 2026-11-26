@@ -1,0 +1,65 @@
+$kind: http-example
+name: FAQ updated and public cache cleared.
+request:
+  url: "{{baseUrl}}/admin/faqs/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "question": {
+          "ar": "string",
+          "en": "string"
+        },
+        "answer": {
+          "ar": "string",
+          "en": "string"
+        },
+        "sort_order": 2550,
+        "is_active": true
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "question": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "answer": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "sort_order": 4787,
+          "is_active": false,
+          "id": 6698
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

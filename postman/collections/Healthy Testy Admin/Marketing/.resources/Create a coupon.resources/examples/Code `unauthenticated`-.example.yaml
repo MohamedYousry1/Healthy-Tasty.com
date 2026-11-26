@@ -1,0 +1,75 @@
+$kind: http-example
+name: Code `unauthenticated`.
+request:
+  url: "{{baseUrl}}/admin/coupons"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "code": "SEHA20",
+        "internal_description": "إطلاق",
+        "type": "percent",
+        "percent_bp": 2000,
+        "value_piasters": null,
+        "max_discount_piasters": 10000,
+        "min_subtotal_piasters": 30000,
+        "starts_at": "2026-11-01T00:00:00+02:00",
+        "ends_at": "2026-11-30T23:59:00+02:00",
+        "usage_limit": 500,
+        "usage_limit_per_customer": 1,
+        "combinable_with_flash": false,
+        "is_active": true,
+        "scopes": [
+          {
+            "mode": "include",
+            "scope_type": "category",
+            "scope_id": 2
+          }
+        ]
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 2000

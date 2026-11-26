@@ -1,0 +1,65 @@
+$kind: http-example
+name: Current cart priced with base prices in slice 1, and with flash plus coupon preview from slice 2.
+request:
+  url: "{{baseUrl}}/cart"
+  method: GET
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "token": "string",
+          "items": [
+            {
+              "id": 9380,
+              "variant_id": 2298,
+              "qty": 7015,
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "unit_price_piasters": 4816,
+              "line_total_piasters": 8348
+            },
+            {
+              "id": 8502,
+              "variant_id": 3444,
+              "qty": 8426,
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "unit_price_piasters": 6406,
+              "line_total_piasters": 2053
+            }
+          ],
+          "merchandise_subtotal_piasters": 4446,
+          "flash_discount_piasters": 5312,
+          "server_now": "1965-03-20T14:27:19.188Z",
+          "coupon_code": "string",
+          "coupon_discount_piasters": 3507,
+          "shipping_fee_piasters": 2554,
+          "eta_min_days": 1844,
+          "eta_max_days": 4985,
+          "amount_remaining_for_free_shipping_piasters": 9186,
+          "total_piasters": 6370
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

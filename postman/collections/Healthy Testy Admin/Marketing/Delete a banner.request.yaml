@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/banners/:id"
+method: DELETE
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Delete a banner.resources/examples
+order: 16000

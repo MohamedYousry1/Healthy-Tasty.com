@@ -1,0 +1,85 @@
+$kind: http-example
+name: Code `unauthenticated`.
+request:
+  url: "{{baseUrl}}/admin/banners"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: image
+        src: ""
+        description: ""
+      - type: text
+        key: alt_ar
+        value: string
+        description: ""
+      - type: text
+        key: alt_en
+        value: string
+        description: ""
+      - type: text
+        key: link_url
+        value: string
+        description: ""
+      - type: text
+        key: sort_order
+        value: "4608"
+        description: ""
+      - type: text
+        key: starts_at
+        value: 1983-08-08T10:21:31.227Z
+        description: ""
+      - type: text
+        key: ends_at
+        value: 2013-12-31T21:59:49.760Z
+        description: ""
+      - type: text
+        key: is_active
+        value: "true"
+        description: ""
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 2000

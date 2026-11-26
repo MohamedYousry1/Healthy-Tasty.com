@@ -1,0 +1,9 @@
+$kind: http-request
+description: Seeded codes `keto`, `vegan`, `gluten_free`, `sugar_free`, `high_protein`, `diabetic_friendly`.
+url: "{{baseUrl}}/admin/dietary-tags"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Dietary tag dictionary.resources/examples
+order: 10000

@@ -1,0 +1,45 @@
+$kind: http-example
+name: |
+  Validation or a business rule.
+  Codes include `validation_error`, `coupon_invalid`, `coupon_minimum`, `coupon_limit`, `coupon_not_combinable`, `opened_not_returnable`, `return_window_closed`.
+request:
+  url: "{{baseUrl}}/auth/login"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "password": "string",
+        "email": "k9KTfcYH@W.ndr",
+        "mobile": "01239928397"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 3000

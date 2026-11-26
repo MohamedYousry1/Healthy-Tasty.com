@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/products/:id/images/:imageId"
+method: DELETE
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+  - key: imageId
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Delete an image.resources/examples
+order: 17000

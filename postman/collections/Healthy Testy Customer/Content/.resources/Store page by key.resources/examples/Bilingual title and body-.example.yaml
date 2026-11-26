@@ -1,0 +1,39 @@
+$kind: http-example
+name: Bilingual title and body.
+request:
+  url: "{{baseUrl}}/pages/:key"
+  method: GET
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: key
+      value: about
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "key": "returns",
+          "title": {
+            "ar": "string",
+            "en": "string"
+          },
+          "body": {
+            "ar": "string",
+            "en": "string"
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,62 @@
+$kind: http-example
+name: Image stored. Response `url` is absolute from `APP_URL`.
+request:
+  url: "{{baseUrl}}/admin/products/:id/images"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: image
+        src: ""
+        description: "(Required) "
+      - type: text
+        key: product_variant_id
+        value: "7407"
+        description: ""
+      - type: text
+        key: alt_ar
+        value: string
+        description: ""
+      - type: text
+        key: alt_en
+        value: string
+        description: ""
+      - type: text
+        key: sort_order
+        value: "5179"
+        description: ""
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 8517,
+          "url": "https://J.jmS2m1hB+qJhoY243aYSz5tCX,n",
+          "product_variant_id": 8102,
+          "alt": {
+            "ar": "string",
+            "en": "string"
+          },
+          "sort_order": 4045
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

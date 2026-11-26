@@ -1,0 +1,236 @@
+$kind: http-example
+name: Card fields plus description, ingredients, storage, origin, manufacturer, license, certifications, nutrition, and variants.
+request:
+  url: "{{baseUrl}}/products/:id"
+  method: GET
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: id
+      value: "6328"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 4590,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "price_from_piasters": 9245,
+          "available_qty": 7660,
+          "dietary_tags": [
+            {
+              "id": 288,
+              "code": "string",
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            },
+            {
+              "id": 7824,
+              "code": "string",
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            }
+          ],
+          "allergens": [
+            {
+              "id": 2248,
+              "code": "string",
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            },
+            {
+              "id": 1579,
+              "code": "string",
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            }
+          ],
+          "flash": {
+            "id": 3755,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            },
+            "ends_at": "1963-02-23T07:39:19.651Z",
+            "server_now": "1975-10-29T09:55:27.911Z",
+            "sale_price_piasters": 7419,
+            "remaining_qty": 6883,
+            "sold_out": true
+          },
+          "rating_avg": 0,
+          "brand": {
+            "id": 230,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          },
+          "category": {
+            "id": 2820,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          },
+          "nearest_expiry_date": "2002-12-26",
+          "shelf_life_months": 4663,
+          "image_url": "https://NPAuATgFywsmXjMZyiqaPBuOQxth.geilsMNpFM",
+          "description": {
+            "ar": "string",
+            "en": "string"
+          },
+          "ingredients": {
+            "ar": "string",
+            "en": "string"
+          },
+          "storage": {
+            "ar": "string",
+            "en": "string"
+          },
+          "country_of_origin": {
+            "ar": "string",
+            "en": "string"
+          },
+          "manufacturer": {
+            "ar": "string",
+            "en": "string"
+          },
+          "food_authority_license": "string",
+          "certifications": [
+            {
+              "name": {
+                "ar": "string",
+                "en": "string"
+              }
+            },
+            {
+              "name": {
+                "ar": "string",
+                "en": "string"
+              }
+            }
+          ],
+          "nutrition": {
+            "serving_size": 1445.9749311208725,
+            "serving_unit": "string",
+            "per_100": {
+              "calories": 3642.7034880034626,
+              "protein": 4405.715025495738,
+              "carbs": 9116.279089357704,
+              "sugar": 8042.574813589454,
+              "fat": 8952.634420711547,
+              "fiber": 2848.3008197508752,
+              "sodium": 8070.2270194888115
+            },
+            "per_serving": {
+              "calories": 5580.400368198752,
+              "protein": 8350.721471942961,
+              "carbs": 801.635654643178,
+              "sugar": 7373.480093665421,
+              "fat": 677.5728729553521,
+              "fiber": 8782.195313833654,
+              "sodium": 5830.69555927068
+            }
+          },
+          "variants": [
+            {
+              "id": 5851,
+              "sku": "string",
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "price_piasters": 5401,
+              "available_qty": 1268,
+              "net_weight_grams": 1177,
+              "images": [
+                {
+                  "id": 3353,
+                  "url": "http://ZBHWjh.vkRgEHSMjNYUKTmd.JYqylS4v+fDGp,G68QsN9s0oFEznDGikSPAaf7GJ",
+                  "alt": {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  "sort_order": 9780
+                },
+                {
+                  "id": 2664,
+                  "url": "http://yujjJkNwUAJqRdPN.dgtZ.ETcypK7rH,NPOfBQqZLq.4lfP0NPN-",
+                  "alt": {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  "sort_order": 6413
+                }
+              ]
+            },
+            {
+              "id": 9800,
+              "sku": "string",
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "price_piasters": 2659,
+              "available_qty": 1053,
+              "net_weight_grams": 8309,
+              "images": [
+                {
+                  "id": 6528,
+                  "url": "https://kQWRDuhIoYWZpFuiFrkntNBXf.hvwARCEWTNkfNWC",
+                  "alt": {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  "sort_order": 8411
+                },
+                {
+                  "id": 6331,
+                  "url": "https://IXyMntVCCKOppPKwUFNryDYXHpBCzpDno.chd6H-jgd7Wl55dogm+uWj8EefBIkq.61xK3xOBWG",
+                  "alt": {
+                    "value": "<Error: Too many levels of nesting to fake this schema>"
+                  },
+                  "sort_order": 4436
+                }
+              ]
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

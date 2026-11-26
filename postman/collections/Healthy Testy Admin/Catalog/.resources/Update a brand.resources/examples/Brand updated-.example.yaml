@@ -1,0 +1,49 @@
+$kind: http-example
+name: Brand updated.
+request:
+  url: "{{baseUrl}}/admin/brands/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "slug": "string",
+        "is_active": false
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 2189,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "slug": "string",
+          "is_active": false
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

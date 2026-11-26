@@ -1,0 +1,61 @@
+$kind: http-example
+name: Session status `open`.
+request:
+  url: "{{baseUrl}}/admin/stocktakes"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "key_0": "string",
+        "key_1": true
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 6261,
+          "status": "posted",
+          "admin_id": 2124,
+          "posted_at": "1986-01-22T12:18:38.184Z",
+          "lines": [
+            {
+              "batch_id": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "counted_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "system_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            {
+              "batch_id": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "counted_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "system_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/orders/:number/notes"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "body": "string"
+    }
+settings: {}
+examples: ./.resources/Add an internal note.resources/examples
+order: 5000

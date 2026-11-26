@@ -1,0 +1,46 @@
+$kind: http-example
+name: |
+  Signature accepted. A repeated transaction on an already confirmed order has no second effect.
+  The TRD does not define this response body. Paymob branches on the status code.
+  The envelope below keeps the API wrapper consistent for logs.
+request:
+  url: "{{baseUrl}}/payments/paymob/webhook?hmac=string"
+  method: POST
+  headers:
+    Accept: application/json
+  queryParams:
+    hmac: string
+  body:
+    type: json
+    content: |-
+      {
+        "obj": {
+          "id": 9921,
+          "success": true,
+          "pending": true,
+          "amount_cents": 769,
+          "currency": "string",
+          "order": {
+            "id": 9008,
+            "merchant_order_id": "string"
+          },
+          "key_0": 9635,
+          "key_1": 4745
+        }
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "status": "ok"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

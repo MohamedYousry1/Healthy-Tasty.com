@@ -1,0 +1,27 @@
+$kind: http-request
+description: |
+  The TRD lists the route without a sample body. Writable columns are `name`, `email`, and `mobile`.
+  `password` plus `password_confirmation` changes the password when both are sent.
+  The row must still have an email or a mobile after the patch.
+url: "{{baseUrl}}/customer/me"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "string",
+      "email": "AmpDxacJhweC@uSRbFWlipiwCyR.fa",
+      "mobile": "01097147390",
+      "password": "stringstring",
+      "password_confirmation": "string"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Update the current customer.resources/examples
+order: 2000

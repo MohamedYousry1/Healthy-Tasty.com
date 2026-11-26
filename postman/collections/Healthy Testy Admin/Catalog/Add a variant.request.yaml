@@ -1,0 +1,29 @@
+$kind: http-request
+description: A variant has no quantity column. Stock comes from batches.
+url: "{{baseUrl}}/admin/products/:id/variants"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "sku": "string",
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "price_piasters": 2524,
+      "net_weight_grams": 5167,
+      "reorder_qty": 0,
+      "is_active": false
+    }
+settings: {}
+examples: ./.resources/Add a variant.resources/examples
+order: 18000

@@ -1,0 +1,28 @@
+$kind: collection
+description: |
+  Public storefront and customer-account contract for Healthy Testy.
+  Field-level source: `docs/specs/healthy-food-ecommerce-trd.md` sections 5 and 11.
+  Admin routes live in `openapi-admin.yaml`.
+
+  Amounts are integer piasters. 150.00 EGP = 15000.
+  Bilingual content is an object `{ "ar": "", "en": "" }`.
+  Each operation has `x-slice` 1, 2, or 3 matching the delivery slice.
+  Slice 2 adds `coupon_code` and replaces product `flash: null`.
+  Slice 3 adds pages, FAQs, and contact. Earlier slices keep working.
+
+  Design notes where the TRD names a route without a sample body are marked
+  on that operation. They are not extra business rules.
+variables:
+  baseUrl: http://localhost:8000/api/v1
+  bearerToken: ""
+  customerEmail: customer@healthy-testy.local
+  customerPassword: password
+  guestMobile: "01098765432"
+  guestCartToken: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  customerCartToken: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  couponCode: DEMO10
+  orderConfirmed: HT-1002
+  orderPrepared: HT-1003
+  orderOutForDelivery: HT-1004
+  orderDelivered: HT-1005
+  orderGuestConfirmed: HT-1013

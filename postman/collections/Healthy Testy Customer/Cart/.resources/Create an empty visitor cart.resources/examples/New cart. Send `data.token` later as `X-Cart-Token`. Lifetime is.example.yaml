@@ -1,0 +1,33 @@
+$kind: http-example
+name: New cart. Send `data.token` later as `X-Cart-Token`. Lifetime is 30 days from the last update.
+request:
+  url: "{{baseUrl}}/cart"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "items": [],
+          "merchandise_subtotal_piasters": 0,
+          "flash_discount_piasters": 0,
+          "shipping_fee_piasters": null,
+          "amount_remaining_for_free_shipping_piasters": null,
+          "total_piasters": null,
+          "server_now": "2026-11-03T19:49:00+02:00"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

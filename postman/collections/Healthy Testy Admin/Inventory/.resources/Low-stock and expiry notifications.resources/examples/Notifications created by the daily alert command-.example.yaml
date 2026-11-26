@@ -1,0 +1,51 @@
+$kind: http-example
+name: Notifications created by the daily alert command.
+request:
+  url: "{{baseUrl}}/admin/notifications?unread=true"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    unread: "true"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 6928,
+            "type": "expiry_60",
+            "subject_type": "string",
+            "subject_id": 8866,
+            "alert_on": "1986-03-10",
+            "title": "string",
+            "body": "string",
+            "read_at": "1991-03-17T18:34:33.252Z"
+          },
+          {
+            "id": 9905,
+            "type": "low_stock",
+            "subject_type": "string",
+            "subject_id": 1415,
+            "alert_on": "2022-03-01",
+            "title": "string",
+            "body": "string",
+            "read_at": "2005-11-23T14:10:44.468Z"
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

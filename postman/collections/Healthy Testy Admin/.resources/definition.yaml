@@ -1,0 +1,26 @@
+$kind: collection
+description: |
+  Admin contract for Healthy Testy.
+  Field-level source: `docs/specs/healthy-food-ecommerce-trd.md` sections 5, 7, and 11.2–11.4.
+  Customer and public routes live in `openapi-customer.yaml`.
+
+  Every route except login requires a Sanctum token with ability `admin`.
+  `x-permission` is the Spatie permission checked after `auth:admin`.
+  `x-slice` is the delivery slice (1, 2, or 3).
+
+  Amounts are integer piasters. Bilingual fields are `{ "ar": "", "en": "" }`.
+  A missing `ar` or `en` on a required bilingual field is `validation_error`.
+  Writes that change the catalog increment `catalog:version`.
+variables:
+  baseUrl: http://localhost:8000/api/v1
+  bearerToken: ""
+  adminEmail: admin@healthy-testy.local
+  adminPassword: change-me
+  orderPrepared: HT-1003
+  orderReturnRequested: HT-1007
+auth:
+  - id: eae20cd8-8c05-4448-90ef-c4d5b8ee0222
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{bearerToken}}"

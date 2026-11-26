@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/flash-sales"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/List flash sales.resources/examples
+order: 7000

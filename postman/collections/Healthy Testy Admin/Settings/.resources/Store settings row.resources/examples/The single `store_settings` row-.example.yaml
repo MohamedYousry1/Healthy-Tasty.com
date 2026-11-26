@@ -1,0 +1,43 @@
+$kind: http-example
+name: The single `store_settings` row.
+request:
+  url: "{{baseUrl}}/admin/settings"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "store_name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "currency": "EGP",
+          "phone": "string",
+          "email": "69hn@kTcQjWQtZWleXaLgAWSRSEEFsqcBoyK.qe",
+          "whatsapp": "string",
+          "free_shipping_threshold_piasters": 8456,
+          "reservation_minutes": 15,
+          "return_window_hours": 48,
+          "cod_enabled": true,
+          "paymob_enabled": false,
+          "tax_rate_bp": 0
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

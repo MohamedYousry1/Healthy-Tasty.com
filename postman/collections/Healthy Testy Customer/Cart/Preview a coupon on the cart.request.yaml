@@ -1,0 +1,25 @@
+$kind: http-request
+description: |
+  Slice 2. Validation only. Redemption is fixed inside `POST /orders`.
+  Below the minimum returns `coupon_minimum`. Invalid code returns `coupon_invalid`.
+  A second coupon returns `coupon_limit`. A non-combinable coupon on a flash line returns `coupon_not_combinable`.
+url: "{{baseUrl}}/cart/coupon"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "code": "SEHA20"
+    }
+settings: {}
+examples: ./.resources/Preview a coupon on the cart.resources/examples
+order: 7000

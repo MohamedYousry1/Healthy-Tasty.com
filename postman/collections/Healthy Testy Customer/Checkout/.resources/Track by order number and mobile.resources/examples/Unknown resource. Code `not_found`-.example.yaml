@@ -1,0 +1,36 @@
+$kind: http-example
+name: Unknown resource. Code `not_found`.
+request:
+  url: "{{baseUrl}}/orders/track?number=HT-20261103-000001&mobile=01000000000"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    number: HT-20261103-000001
+    mobile: "01000000000"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

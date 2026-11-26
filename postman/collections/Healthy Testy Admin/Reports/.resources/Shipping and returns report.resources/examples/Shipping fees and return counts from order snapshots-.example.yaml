@@ -1,0 +1,34 @@
+$kind: http-example
+name: Shipping fees and return counts from order snapshots.
+request:
+  url: "{{baseUrl}}/admin/reports/shipping-returns?date_from=1981-02-28&date_to=1981-02-28"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    date_from: 1981-02-28
+    date_to: 1981-02-28
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "shipping_fee_piasters": 3071,
+          "return_count": 5051
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

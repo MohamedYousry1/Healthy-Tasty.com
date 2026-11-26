@@ -1,0 +1,229 @@
+$kind: http-example
+name: Orders from MySQL.
+request:
+  url: "{{baseUrl}}/admin/orders?page=1&per_page=20&status=<string>&payment_method=paymob&governorate_id=7537&date_from=1981-02-28&date_to=1981-02-28&q=string"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    page: "1"
+    per_page: "20"
+    status: <string>
+    payment_method: paymob
+    governorate_id: "7537"
+    date_from: 1981-02-28
+    date_to: 1981-02-28
+    q: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "number": "string",
+            "status": "<string>",
+            "payment_status": "pending",
+            "payment_method": "cod",
+            "customer_id": 8426,
+            "guest_name": "string",
+            "guest_mobile": "string",
+            "guest_email": "string",
+            "governorate_id": 8098,
+            "area_id": 5181,
+            "address_line": "string",
+            "merchandise_subtotal_piasters": 1301,
+            "flash_discount_piasters": 7055,
+            "coupon_discount_piasters": 6826,
+            "coupon_code": "string",
+            "shipping_fee_piasters": 1645,
+            "total_piasters": 5898,
+            "tracking_number": "string",
+            "reservation_expires_at": "1965-05-22T12:32:53.185Z",
+            "lines": [
+              {
+                "sku": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "qty": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_base_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_sale_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "line_total_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              {
+                "sku": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "qty": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_base_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_sale_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "line_total_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            ],
+            "payments": [
+              {
+                "provider": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "status": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "amount_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_order_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_transaction_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              {
+                "provider": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "status": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "amount_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_order_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_transaction_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            ]
+          },
+          {
+            "number": "string",
+            "status": "<string>",
+            "payment_status": "refund_pending",
+            "payment_method": "paymob",
+            "customer_id": 8290,
+            "guest_name": "string",
+            "guest_mobile": "string",
+            "guest_email": "string",
+            "governorate_id": 8431,
+            "area_id": 4067,
+            "address_line": "string",
+            "merchandise_subtotal_piasters": 4970,
+            "flash_discount_piasters": 2731,
+            "coupon_discount_piasters": 4185,
+            "coupon_code": "string",
+            "shipping_fee_piasters": 6946,
+            "total_piasters": 9026,
+            "tracking_number": "string",
+            "reservation_expires_at": "1951-09-08T04:51:06.615Z",
+            "lines": [
+              {
+                "sku": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "qty": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_base_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_sale_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "line_total_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              {
+                "sku": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "qty": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_base_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "unit_sale_price_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "line_total_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            ],
+            "payments": [
+              {
+                "provider": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "status": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "amount_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_order_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_transaction_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              {
+                "provider": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "status": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "amount_piasters": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_order_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "paymob_transaction_id": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "page": 7666,
+          "per_page": 755,
+          "total": 5811,
+          "last_page": 8402
+        },
+        "errors": []
+      }
+order: 1000

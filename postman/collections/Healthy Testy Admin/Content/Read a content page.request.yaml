@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/pages/:key"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: key
+    value: returns
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Read a content page.resources/examples
+order: 1000

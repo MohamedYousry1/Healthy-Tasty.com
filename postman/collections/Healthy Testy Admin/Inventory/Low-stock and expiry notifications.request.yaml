@@ -1,0 +1,11 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/notifications?unread=true"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  unread: "true"
+settings: {}
+examples: ./.resources/Low-stock and expiry notifications.resources/examples
+order: 6000

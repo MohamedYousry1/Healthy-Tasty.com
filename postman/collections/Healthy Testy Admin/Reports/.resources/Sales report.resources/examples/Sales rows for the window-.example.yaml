@@ -1,0 +1,35 @@
+$kind: http-example
+name: Sales rows for the window.
+request:
+  url: "{{baseUrl}}/admin/reports/sales?date_from=1981-02-28&date_to=1981-02-28"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    date_from: 1981-02-28
+    date_to: 1981-02-28
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "sales_piasters": 6480,
+          "profit_piasters": 1527,
+          "shipping_fee_piasters": 7200
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

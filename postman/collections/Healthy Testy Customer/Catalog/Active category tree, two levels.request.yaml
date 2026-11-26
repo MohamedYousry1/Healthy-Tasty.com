@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/categories"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Active category tree, two levels.resources/examples
+order: 1000

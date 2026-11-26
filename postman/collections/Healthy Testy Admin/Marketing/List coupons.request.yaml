@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/coupons?page=1&per_page=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  page: "1"
+  per_page: "20"
+settings: {}
+examples: ./.resources/List coupons.resources/examples
+order: 1000

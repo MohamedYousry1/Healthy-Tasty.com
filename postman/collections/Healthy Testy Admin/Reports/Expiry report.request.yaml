@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/reports/expiry"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Expiry report.resources/examples
+order: 3000

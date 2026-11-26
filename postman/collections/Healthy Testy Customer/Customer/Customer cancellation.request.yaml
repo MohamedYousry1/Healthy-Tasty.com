@@ -1,0 +1,25 @@
+$kind: http-request
+description: Allowed before `out_for_delivery`.
+url: "{{baseUrl}}/customer/orders/:number/cancellations"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderConfirmed}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "reason": "غيّرت رأيي"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Customer cancellation.resources/examples
+order: 9000

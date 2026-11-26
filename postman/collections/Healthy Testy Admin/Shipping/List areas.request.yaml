@@ -1,0 +1,11 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/areas?governorate_id=7537"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  governorate_id: "7537"
+settings: {}
+examples: ./.resources/List areas.resources/examples
+order: 1000

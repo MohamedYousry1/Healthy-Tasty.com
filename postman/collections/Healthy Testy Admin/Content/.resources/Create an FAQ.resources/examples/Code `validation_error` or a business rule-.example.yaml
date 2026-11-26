@@ -1,0 +1,65 @@
+$kind: http-example
+name: Code `validation_error` or a business rule.
+request:
+  url: "{{baseUrl}}/admin/faqs"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "question": {
+          "ar": "string",
+          "en": "string"
+        },
+        "answer": {
+          "ar": "string",
+          "en": "string"
+        },
+        "sort_order": 2550,
+        "is_active": true
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 4000

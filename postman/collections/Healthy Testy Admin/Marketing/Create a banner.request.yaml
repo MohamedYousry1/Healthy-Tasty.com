@@ -1,0 +1,37 @@
+$kind: http-request
+description: Clears `marketing:banners`. Image upload uses multipart field `image` when a new file is sent.
+url: "{{baseUrl}}/admin/banners"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: ""
+    - type: text
+      key: alt_ar
+      value: string
+    - type: text
+      key: alt_en
+      value: string
+    - type: text
+      key: link_url
+      value: string
+    - type: text
+      key: sort_order
+      value: "4608"
+    - type: text
+      key: starts_at
+      value: 1983-08-08T10:21:31.227Z
+    - type: text
+      key: ends_at
+      value: 2013-12-31T21:59:49.760Z
+    - type: text
+      key: is_active
+      value: "true"
+settings: {}
+examples: ./.resources/Create a banner.resources/examples
+order: 14000

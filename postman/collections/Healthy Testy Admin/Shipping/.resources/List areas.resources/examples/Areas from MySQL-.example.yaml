@@ -1,0 +1,57 @@
+$kind: http-example
+name: Areas from MySQL.
+request:
+  url: "{{baseUrl}}/admin/areas?governorate_id=7537"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    governorate_id: "7537"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 1970,
+            "governorate_id": 2910,
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "is_active": false
+          },
+          {
+            "id": 8811,
+            "governorate_id": 4684,
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "is_active": false
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

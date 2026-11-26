@@ -1,0 +1,29 @@
+$kind: http-request
+description: Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: true
+    description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{customerEmail}}",
+      "password": "{{customerPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const token = pm.response.json()?.data?.token;
+      if (token) pm.collectionVariables.set("bearerToken", token);
+settings: {}
+examples: ./.resources/Login with email or mobile.resources/examples
+order: 2000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: Only `damaged`, `adjustment`, and `inbound`. `reserved`, `outbound`, and `released` are written by the order flow.
+url: "{{baseUrl}}/admin/batches/:id/movements"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "type": "damaged",
+      "qty": 2,
+      "note": "كيس ممزق"
+    }
+settings: {}
+examples: ./.resources/Manual stock movement.resources/examples
+order: 4000

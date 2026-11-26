@@ -1,0 +1,14 @@
+$kind: http-request
+description: Sold quantity, remaining quantity, and revenue per item and for the sale. No visitor counter.
+url: "{{baseUrl}}/admin/flash-sales/:id/report"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Flash sale report.resources/examples
+order: 12000

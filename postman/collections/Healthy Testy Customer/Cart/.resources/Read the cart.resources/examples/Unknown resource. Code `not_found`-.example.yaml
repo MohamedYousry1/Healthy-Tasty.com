@@ -1,0 +1,38 @@
+$kind: http-example
+name: Unknown resource. Code `not_found`.
+request:
+  url: "{{baseUrl}}/cart"
+  method: GET
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

@@ -1,0 +1,129 @@
+$kind: http-request
+description: Variants in the same body let the catalog prepare a sellable item in one request. Batches are a separate call. Increments `catalog:version`.
+url: "{{baseUrl}}/admin/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category_id": 7568,
+      "brand_id": 1512,
+      "status": "hidden",
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "description": {
+        "ar": "string",
+        "en": "string"
+      },
+      "ingredients": {
+        "ar": "string",
+        "en": "string"
+      },
+      "storage": {
+        "ar": "string",
+        "en": "string"
+      },
+      "country_of_origin": {
+        "ar": "string",
+        "en": "string"
+      },
+      "manufacturer": {
+        "ar": "string",
+        "en": "string"
+      },
+      "food_authority_license": "string",
+      "expiry_display": "nearest_batch",
+      "shelf_life_months": 7614,
+      "allergen_ids": [
+        2370,
+        6606
+      ],
+      "dietary_tag_ids": [
+        2262,
+        8853
+      ],
+      "certifications": [
+        {
+          "name": {
+            "ar": "string",
+            "en": "string"
+          }
+        },
+        {
+          "name": {
+            "ar": "string",
+            "en": "string"
+          }
+        }
+      ],
+      "nutrition": {
+        "serving_size": 281.92118275910616,
+        "serving_unit": "string",
+        "per_100": {
+          "calories": 2656.245599500835,
+          "protein": 2024.666212964803,
+          "carbs": 4729.478927329183,
+          "sugar": 4076.0686923749745,
+          "fat": 9030.982067342848,
+          "fiber": 7.966295816004276,
+          "sodium": 2899.8929681256413
+        },
+        "per_serving": {
+          "calories": 6864.556563086808,
+          "protein": 5969.704224262387,
+          "carbs": 5329.887978732586,
+          "sugar": 2564.1664839349687,
+          "fat": 4774.285862222314,
+          "fiber": 7826.743351761252,
+          "sodium": 4640.085492283106
+        }
+      },
+      "variants": [
+        {
+          "sku": "string",
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "price_piasters": 1263,
+          "net_weight_grams": 5878,
+          "reorder_qty": 0,
+          "is_active": true
+        },
+        {
+          "sku": "string",
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "price_piasters": 5495,
+          "net_weight_grams": 884,
+          "reorder_qty": 0,
+          "is_active": true
+        }
+      ],
+      "meta_title": {
+        "ar": "string",
+        "en": "string"
+      },
+      "meta_description": {
+        "ar": "string",
+        "en": "string"
+      }
+    }
+settings: {}
+examples: ./.resources/Create a product, optionally with its first variants.resources/examples
+order: 12000

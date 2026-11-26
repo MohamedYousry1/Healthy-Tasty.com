@@ -1,0 +1,64 @@
+$kind: http-example
+name: Sale ended. Today's cache cleared and catalog version incremented.
+request:
+  url: "{{baseUrl}}/admin/flash-sales/:id/stop"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "starts_at": "1992-12-06T19:08:45.448Z",
+          "ends_at": "1963-01-21T15:23:32.797Z",
+          "status": "ended",
+          "items": [
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          ],
+          "description": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "allow_coupons": true,
+          "id": 9285,
+          "stopped_at": "2025-06-21T05:04:03.069Z"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

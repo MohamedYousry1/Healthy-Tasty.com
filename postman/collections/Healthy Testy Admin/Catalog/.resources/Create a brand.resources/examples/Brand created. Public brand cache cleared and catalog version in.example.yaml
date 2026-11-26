@@ -1,0 +1,44 @@
+$kind: http-example
+name: Brand created. Public brand cache cleared and catalog version incremented.
+request:
+  url: "{{baseUrl}}/admin/brands"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "slug": "string",
+        "is_active": false
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 2189,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "slug": "string",
+          "is_active": false
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

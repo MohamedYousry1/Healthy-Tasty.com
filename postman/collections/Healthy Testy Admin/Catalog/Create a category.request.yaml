@@ -1,0 +1,23 @@
+$kind: http-request
+description: Depth is two levels. A parent cannot itself have a parent. Clears `catalog:categories` and increments `catalog:version`.
+url: "{{baseUrl}}/admin/categories"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "slug": "string",
+      "parent_id": 7728,
+      "sort_order": 7100,
+      "is_active": false
+    }
+settings: {}
+examples: ./.resources/Create a category.resources/examples
+order: 2000

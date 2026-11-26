@@ -1,0 +1,54 @@
+$kind: http-example
+name: Image metadata updated.
+request:
+  url: "{{baseUrl}}/admin/products/:id/images/:imageId"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+    - key: imageId
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "product_variant_id": 4653,
+        "alt": {
+          "ar": "string",
+          "en": "string"
+        },
+        "sort_order": 2061
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 8517,
+          "url": "https://J.jmS2m1hB+qJhoY243aYSz5tCX,n",
+          "product_variant_id": 8102,
+          "alt": {
+            "ar": "string",
+            "en": "string"
+          },
+          "sort_order": 4045
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

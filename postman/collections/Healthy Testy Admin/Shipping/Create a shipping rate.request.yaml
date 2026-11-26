@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/shipping-rates"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "governorate_id": 9752,
+      "fee_piasters": 9796,
+      "eta_min_days": 256,
+      "eta_max_days": 1221,
+      "area_id": 9232,
+      "is_active": false
+    }
+settings: {}
+examples: ./.resources/Create a shipping rate.resources/examples
+order: 5000

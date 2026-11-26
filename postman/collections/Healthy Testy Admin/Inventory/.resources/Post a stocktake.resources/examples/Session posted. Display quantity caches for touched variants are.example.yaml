@@ -1,0 +1,62 @@
+$kind: http-example
+name: Session posted. Display quantity caches for touched variants are cleared.
+request:
+  url: "{{baseUrl}}/admin/stocktakes/:id/post"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 580,
+          "status": "open",
+          "admin_id": 3487,
+          "posted_at": "1978-05-02T16:39:39.102Z",
+          "lines": [
+            {
+              "batch_id": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "counted_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "system_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            {
+              "batch_id": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "counted_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "system_qty": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

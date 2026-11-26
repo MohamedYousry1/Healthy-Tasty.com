@@ -1,0 +1,23 @@
+$kind: http-request
+description: The pair (cart, variant) is unique. A second add of the same variant increases quantity.
+url: "{{baseUrl}}/cart/items"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "variant_id": 40,
+      "qty": 2
+    }
+settings: {}
+examples: ./.resources/Add or merge a variant line.resources/examples
+order: 3000

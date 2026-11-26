@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/orders/:number"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Order detail.resources/examples
+order: 2000

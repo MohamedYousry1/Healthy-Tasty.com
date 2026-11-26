@@ -1,0 +1,25 @@
+$kind: http-request
+description: |
+  Allowed before `out_for_delivery`. Body includes `mobile` and `reason`.
+  Approved cancellation returns quantity to the batch when the batch is still unexpired.
+  Coupon release is exercised in slice 2.
+url: "{{baseUrl}}/orders/:number/cancellations"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderGuestConfirmed}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "mobile": "{{guestMobile}}",
+      "reason": "غيّرت رأيي"
+    }
+settings: {}
+examples: ./.resources/Guest cancellation.resources/examples
+order: 3000

@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/brands"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Active brands.resources/examples
+order: 2000

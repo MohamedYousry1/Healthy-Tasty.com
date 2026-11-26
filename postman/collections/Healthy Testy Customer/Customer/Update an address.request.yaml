@@ -1,0 +1,33 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/customer/addresses/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "6328"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "governorate_id": 3341,
+      "line": "string",
+      "label": "string",
+      "area_id": 6808,
+      "building": "string",
+      "floor": "string",
+      "apartment": "string",
+      "notes": "string",
+      "is_default": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Update an address.resources/examples
+order: 5000

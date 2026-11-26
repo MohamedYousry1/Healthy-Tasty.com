@@ -1,0 +1,44 @@
+$kind: http-example
+name: Area created.
+request:
+  url: "{{baseUrl}}/admin/areas"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "governorate_id": 890,
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "is_active": false
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 6629,
+          "governorate_id": 6976,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "is_active": false
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

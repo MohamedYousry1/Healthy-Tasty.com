@@ -1,0 +1,49 @@
+$kind: http-example
+name: Area updated and governorate cache cleared.
+request:
+  url: "{{baseUrl}}/admin/areas/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "governorate_id": 890,
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "is_active": false
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 6629,
+          "governorate_id": 6976,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "is_active": false
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

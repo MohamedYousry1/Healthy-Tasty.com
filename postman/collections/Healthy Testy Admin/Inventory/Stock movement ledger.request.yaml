@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/stock-movements?page=1&per_page=20&product_variant_id=7537&type=outbound"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  page: "1"
+  per_page: "20"
+  product_variant_id: "7537"
+  type: outbound
+settings: {}
+examples: ./.resources/Stock movement ledger.resources/examples
+order: 5000

@@ -1,0 +1,53 @@
+$kind: http-request
+description: |
+  Filters combine with AND. Every selected dietary tag is required.
+  Any selected allergen hides the product. A parent category includes its children.
+  Sort `cheapest` uses the lowest active variant price, `newest` uses `products.created_at`,
+  `best_selling` uses confirmed order lines in the last 30 days, `rating` uses `rating_avg` (stays 0 until reviews exist).
+  Static card fields are cached per catalog version and query for 10 minutes.
+  `available_qty` and `nearest_expiry_date` are merged from a 15-second key.
+  `flash` is null in slice 1 and filled from the flash-sale cache in slice 2.
+url: "{{baseUrl}}/products?q=string&category_id=6328&brand_id=6328&dietary_tag_ids[]=7386&dietary_tag_ids[]=9925&exclude_allergen_ids[]=7386&exclude_allergen_ids[]=9925&price_min_piasters=4787&price_max_piasters=4787&sort=cheapest&page=1&per_page=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: q
+    value: string
+    disabled: false
+  - key: category_id
+    value: "6328"
+    disabled: false
+  - key: brand_id
+    value: "6328"
+    disabled: false
+  - key: dietary_tag_ids[]
+    value: "7386"
+    disabled: false
+  - key: dietary_tag_ids[]
+    value: "9925"
+    disabled: false
+  - key: exclude_allergen_ids[]
+    value: "7386"
+    disabled: false
+  - key: exclude_allergen_ids[]
+    value: "9925"
+    disabled: false
+  - key: price_min_piasters
+    value: "4787"
+    disabled: false
+  - key: price_max_piasters
+    value: "4787"
+    disabled: false
+  - key: sort
+    value: cheapest
+    disabled: false
+  - key: page
+    value: "1"
+    disabled: false
+  - key: per_page
+    value: "20"
+    disabled: false
+settings: {}
+examples: ./.resources/Product cards.resources/examples
+order: 3000

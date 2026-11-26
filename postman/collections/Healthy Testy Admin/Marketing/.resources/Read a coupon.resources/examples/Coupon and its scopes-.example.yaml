@@ -1,0 +1,56 @@
+$kind: http-example
+name: Coupon and its scopes.
+request:
+  url: "{{baseUrl}}/admin/coupons/:id"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "code": "string",
+          "type": "fixed",
+          "starts_at": "2014-10-08T09:38:50.986Z",
+          "ends_at": "2026-04-15T01:28:13.625Z",
+          "internal_description": "string",
+          "percent_bp": 7009,
+          "value_piasters": 5990,
+          "max_discount_piasters": 2640,
+          "min_subtotal_piasters": 0,
+          "usage_limit": 2859,
+          "usage_limit_per_customer": 9078,
+          "combinable_with_flash": true,
+          "is_active": false,
+          "scopes": [
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          ],
+          "id": 3958
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

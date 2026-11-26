@@ -1,0 +1,44 @@
+$kind: http-example
+name: Accepted and rejected row counts.
+request:
+  url: "{{baseUrl}}/admin/products/import"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src: ""
+        description: "(Required) "
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "accepted": 10,
+          "rejected": [
+            {
+              "row": 4,
+              "code": "validation_error",
+              "message": {
+                "ar": "SKU مكرر",
+                "en": "Duplicate SKU"
+              }
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

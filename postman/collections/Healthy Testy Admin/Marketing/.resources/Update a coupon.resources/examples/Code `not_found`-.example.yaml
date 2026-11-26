@@ -1,0 +1,85 @@
+$kind: http-example
+name: Code `not_found`.
+request:
+  url: "{{baseUrl}}/admin/coupons/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "code": "string",
+        "type": "fixed",
+        "starts_at": "1956-01-06T05:40:11.650Z",
+        "ends_at": "1990-08-22T15:10:52.811Z",
+        "internal_description": "string",
+        "percent_bp": 4557,
+        "value_piasters": 2325,
+        "max_discount_piasters": 2686,
+        "min_subtotal_piasters": 0,
+        "usage_limit": 4226,
+        "usage_limit_per_customer": 3358,
+        "combinable_with_flash": true,
+        "is_active": false,
+        "scopes": [
+          {
+            "mode": "include",
+            "scope_type": "brand",
+            "scope_id": 7365
+          },
+          {
+            "mode": "include",
+            "scope_type": "brand",
+            "scope_id": 5236
+          }
+        ]
+      }
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          },
+          {
+            "code": "string",
+            "message": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "field": "string"
+          }
+        ]
+      }
+order: 4000

@@ -1,0 +1,44 @@
+$kind: http-example
+name: |
+  Stock, idempotency, or a forbidden status change.
+  Codes include `stock_unavailable`, `idempotency_conflict`, `invalid_status_transition`, `flash_limit`.
+request:
+  url: "{{baseUrl}}/cart/items"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "variant_id": 40,
+        "qty": 2
+      }
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/auth/logout"
+method: POST
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Revoke the current admin token.resources/examples
+order: 2000

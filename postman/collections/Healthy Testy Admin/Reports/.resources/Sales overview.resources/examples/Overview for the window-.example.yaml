@@ -1,0 +1,97 @@
+$kind: http-example
+name: Overview for the window.
+request:
+  url: "{{baseUrl}}/admin/reports/overview?period=week"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    period: week
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "sales_piasters": 8245,
+          "order_count": 4186,
+          "average_order_piasters": 7355,
+          "needs_action": {
+            "new": 8638,
+            "pending_payment": 8715,
+            "late": 84
+          },
+          "low_stock": [
+            {
+              "variant_id": 1802,
+              "sku": "string",
+              "available_qty": 1615,
+              "reorder_qty": 1935
+            },
+            {
+              "variant_id": 7168,
+              "sku": "string",
+              "available_qty": 6944,
+              "reorder_qty": 9369
+            }
+          ],
+          "expiring": [
+            {
+              "batch_id": 6739,
+              "variant_id": 828,
+              "sku": "string",
+              "expires_on": "1988-03-31",
+              "qty_on_hand": 2599
+            },
+            {
+              "batch_id": 6872,
+              "variant_id": 8333,
+              "sku": "string",
+              "expires_on": "2013-01-16",
+              "qty_on_hand": 811
+            }
+          ],
+          "top_products": [
+            {
+              "product_id": 4633,
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              "qty": 6446,
+              "sales_piasters": 4235
+            },
+            {
+              "product_id": 9987,
+              "name": {
+                "ar": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                },
+                "en": {
+                  "value": "<Error: Too many levels of nesting to fake this schema>"
+                }
+              },
+              "qty": 3997,
+              "sales_piasters": 1099
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

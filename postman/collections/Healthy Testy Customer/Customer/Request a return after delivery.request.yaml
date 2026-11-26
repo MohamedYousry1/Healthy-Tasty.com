@@ -1,0 +1,28 @@
+$kind: http-request
+description: |
+  `unopened_ack: false` returns `opened_not_returnable`.
+  Outside `return_window_hours` measured from `delivered_at` returns `return_window_closed`.
+url: "{{baseUrl}}/customer/orders/:number/returns"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderDelivered}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "reason": "العبوة مغلقة",
+      "unopened_ack": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Request a return after delivery.resources/examples
+order: 10000

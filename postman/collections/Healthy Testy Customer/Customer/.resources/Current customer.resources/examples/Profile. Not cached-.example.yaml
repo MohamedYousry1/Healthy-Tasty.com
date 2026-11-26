@@ -1,0 +1,33 @@
+$kind: http-example
+name: Profile. Not cached.
+request:
+  url: "{{baseUrl}}/customer/me"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 8073,
+          "name": "string",
+          "email": "Z6krki-Ome@xzHYOqRRvcXROBYnipDAiIkrwcBcz.stni",
+          "mobile": "string"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

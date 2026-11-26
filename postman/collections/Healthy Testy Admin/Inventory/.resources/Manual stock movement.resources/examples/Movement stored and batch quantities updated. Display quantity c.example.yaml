@@ -1,0 +1,48 @@
+$kind: http-example
+name: Movement stored and batch quantities updated. Display quantity cache cleared.
+request:
+  url: "{{baseUrl}}/admin/batches/:id/movements"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "type": "damaged",
+        "qty": 2,
+        "note": "كيس ممزق"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 9586,
+          "batch_id": 7886,
+          "product_variant_id": 3278,
+          "type": "reserved",
+          "qty_delta": 2314,
+          "order_id": 1956,
+          "admin_id": 3802,
+          "note": "string",
+          "created_at": "2014-07-15T01:01:54.463Z"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

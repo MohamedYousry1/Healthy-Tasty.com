@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/shipping-rates"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/List shipping rates.resources/examples
+order: 4000

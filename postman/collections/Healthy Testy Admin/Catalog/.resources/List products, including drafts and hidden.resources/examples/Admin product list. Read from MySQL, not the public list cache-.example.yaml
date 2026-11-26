@@ -1,0 +1,85 @@
+$kind: http-example
+name: Admin product list. Read from MySQL, not the public list cache.
+request:
+  url: "{{baseUrl}}/admin/products?q=string&page=1&per_page=20&status=draft"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    q: string
+    page: "1"
+    per_page: "20"
+    status: draft
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 7835,
+            "status": "hidden",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "slug_source": "string",
+            "category_id": 3274,
+            "brand_id": 680,
+            "variants": [
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            ]
+          },
+          {
+            "id": 7071,
+            "status": "draft",
+            "name": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "slug_source": "string",
+            "category_id": 4086,
+            "brand_id": 1837,
+            "variants": [
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "page": 3908,
+          "per_page": 9347,
+          "total": 9571,
+          "last_page": 190
+        },
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,14 @@
+$kind: http-request
+description: Always read from MySQL. Not cached.
+url: "{{baseUrl}}/cart"
+method: GET
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Accept
+    value: application/json
+settings: {}
+examples: ./.resources/Read the cart.resources/examples
+order: 2000

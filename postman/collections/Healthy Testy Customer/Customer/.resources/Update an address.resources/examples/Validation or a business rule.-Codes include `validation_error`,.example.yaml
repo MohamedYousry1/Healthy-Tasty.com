@@ -1,0 +1,55 @@
+$kind: http-example
+name: |
+  Validation or a business rule.
+  Codes include `validation_error`, `coupon_invalid`, `coupon_minimum`, `coupon_limit`, `coupon_not_combinable`, `opened_not_returnable`, `return_window_closed`.
+request:
+  url: "{{baseUrl}}/customer/addresses/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "6328"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "governorate_id": 3341,
+        "line": "string",
+        "label": "string",
+        "area_id": 6808,
+        "building": "string",
+        "floor": "string",
+        "apartment": "string",
+        "notes": "string",
+        "is_default": true
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 4000

@@ -1,0 +1,49 @@
+$kind: http-example
+name: Cached as `content:faqs` for 24 hours.
+request:
+  url: "{{baseUrl}}/faqs"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 8571,
+            "question": {
+              "ar": "string",
+              "en": "string"
+            },
+            "answer": {
+              "ar": "string",
+              "en": "string"
+            },
+            "sort_order": 3890
+          },
+          {
+            "id": 8638,
+            "question": {
+              "ar": "string",
+              "en": "string"
+            },
+            "answer": {
+              "ar": "string",
+              "en": "string"
+            },
+            "sort_order": 7341
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

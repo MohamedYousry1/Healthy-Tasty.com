@@ -1,0 +1,25 @@
+$kind: http-request
+description: |
+  Allowed moves: confirmed to being_prepared or cancelled; being_prepared to out_for_delivery or cancelled; out_for_delivery to delivered.
+  `return_requested` is created by the customer. From there the decision route goes to `returned` or back to `delivered`.
+  Any other move returns 409 `invalid_status_transition`.
+url: "{{baseUrl}}/admin/orders/:number/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "status": "being_prepared",
+      "note": "دخل التجهيز"
+    }
+settings: {}
+examples: ./.resources/Move an order to an allowed next status.resources/examples
+order: 3000

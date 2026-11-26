@@ -1,0 +1,27 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/cart/items/:id"
+method: PATCH
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: "6328"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "qty": 1066
+    }
+settings: {}
+examples: ./.resources/Set a line quantity.resources/examples
+order: 4000

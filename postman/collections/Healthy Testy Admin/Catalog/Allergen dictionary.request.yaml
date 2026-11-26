@@ -1,0 +1,9 @@
+$kind: http-request
+description: Seeded codes `nuts`, `lactose`, `gluten`, `sesame`, `soy`. Read-only in this contract.
+url: "{{baseUrl}}/admin/allergens"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Allergen dictionary.resources/examples
+order: 9000

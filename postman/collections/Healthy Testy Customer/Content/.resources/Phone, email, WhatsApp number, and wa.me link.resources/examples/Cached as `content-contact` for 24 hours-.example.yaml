@@ -1,0 +1,29 @@
+$kind: http-example
+name: Cached as `content:contact` for 24 hours.
+request:
+  url: "{{baseUrl}}/contact"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "phone": "string",
+          "email": "nWl@DiYjtCdWCBbURIgMCdfNOIqwdWHrYpf.vhpe",
+          "whatsapp": "string",
+          "whatsapp_url": "https://wa.me/201000000000"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,83 @@
+$kind: http-example
+name: Order snapshot. Prices are the ones stored at checkout.
+request:
+  url: "{{baseUrl}}/customer/orders/:number"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: number
+      value: HT-20261103-000001
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "number": "string",
+          "status": "string",
+          "payment_status": "string",
+          "payment_method": "cod",
+          "total_piasters": 1768,
+          "tracking_number": "string",
+          "created_at": "1948-08-28T02:42:49.461Z",
+          "merchandise_subtotal_piasters": 8650,
+          "flash_discount_piasters": 9172,
+          "coupon_discount_piasters": 448,
+          "coupon_code": "string",
+          "shipping_fee_piasters": 1227,
+          "address_line": "string",
+          "lines": [
+            {
+              "sku": "string",
+              "product_name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "variant_name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "qty": 8359,
+              "unit_base_price_piasters": 1613,
+              "unit_sale_price_piasters": 1557,
+              "flash_discount_piasters": 1430,
+              "coupon_discount_piasters": 6001,
+              "line_total_piasters": 975
+            },
+            {
+              "sku": "string",
+              "product_name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "variant_name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "qty": 6278,
+              "unit_base_price_piasters": 7720,
+              "unit_sale_price_piasters": 9539,
+              "flash_discount_piasters": 9442,
+              "coupon_discount_piasters": 3210,
+              "line_total_piasters": 6398
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

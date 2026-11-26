@@ -1,0 +1,36 @@
+$kind: http-example
+name: Admin profile and role names.
+request:
+  url: "{{baseUrl}}/admin/me"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 3597,
+          "name": "string",
+          "email": "4EKjDG3f@TDNcMoTldKDjnuUhhnkcgARnUdZtqd.eiib",
+          "permissions": [
+            "string",
+            "string"
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

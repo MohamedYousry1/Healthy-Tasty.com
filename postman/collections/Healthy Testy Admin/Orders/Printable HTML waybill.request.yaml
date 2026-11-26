@@ -1,0 +1,14 @@
+$kind: http-request
+description: Same snapshot as the invoice, plus the tracking number.
+url: "{{baseUrl}}/admin/orders/:number/waybill"
+method: GET
+headers:
+  Accept: text/html
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Printable HTML waybill.resources/examples
+order: 9000

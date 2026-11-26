@@ -1,0 +1,17 @@
+$kind: http-request
+description: |
+  Rendered from the order snapshot, not from the live catalog.
+  Names in both languages, quantities, piaster prices shown with two decimal places, shipping, total, and address.
+  `tax_rate_bp` is displayed from slice 3 and is not added on top of the selling price.
+url: "{{baseUrl}}/admin/orders/:number/invoice"
+method: GET
+headers:
+  Accept: text/html
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Printable HTML invoice.resources/examples
+order: 8000

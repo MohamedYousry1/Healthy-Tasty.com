@@ -1,0 +1,48 @@
+$kind: http-example
+name: |
+  Validation or a business rule.
+  Codes include `validation_error`, `coupon_invalid`, `coupon_minimum`, `coupon_limit`, `coupon_not_combinable`, `opened_not_returnable`, `return_window_closed`.
+request:
+  url: "{{baseUrl}}/cart/items/:id"
+  method: PATCH
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "6328"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "qty": 1066
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 3000

@@ -1,0 +1,59 @@
+$kind: http-example
+name: Cached as `catalog:categories` for 24 hours.
+request:
+  url: "{{baseUrl}}/categories"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 8403,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            },
+            "slug": "string",
+            "children": [
+              {
+                "value": "<Circular reference to #/components/schemas/CategoryNode detected>"
+              },
+              {
+                "value": "<Circular reference to #/components/schemas/CategoryNode detected>"
+              }
+            ],
+            "sort_order": 5840
+          },
+          {
+            "id": 9767,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            },
+            "slug": "string",
+            "children": [
+              {
+                "value": "<Circular reference to #/components/schemas/CategoryNode detected>"
+              },
+              {
+                "value": "<Circular reference to #/components/schemas/CategoryNode detected>"
+              }
+            ],
+            "sort_order": 5449
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,34 @@
+$kind: http-example
+name: Database unavailable. Paymob should retry. No order change is committed.
+request:
+  url: "{{baseUrl}}/payments/paymob/webhook?hmac=string"
+  method: POST
+  queryParams:
+    hmac: string
+  body:
+    type: json
+    content: |-
+      {
+        "obj": {
+          "id": 9921,
+          "success": true,
+          "pending": true,
+          "amount_cents": 769,
+          "currency": "string",
+          "order": {
+            "id": 9008,
+            "merchant_order_id": "string"
+          },
+          "key_0": 9635,
+          "key_1": 4745
+        }
+      }
+response:
+  statusCode: 500
+  statusText: Internal Server Error
+  headers:
+    Content-Type: text/plain
+  body:
+    type: text
+    content: ""
+order: 4000

@@ -1,0 +1,43 @@
+$kind: http-example
+name: Token with ability `admin`.
+request:
+  url: "{{baseUrl}}/admin/auth/login"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "email": "admin@healthy-testy.local",
+        "password": "admin123456"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "token": "string",
+          "admin": {
+            "id": 2907,
+            "name": "string",
+            "email": "qufpJqEiT@vULfGTzsyqJAtfyCEiYgOxLbbEvh.pudl",
+            "permissions": [
+              "string",
+              "string"
+            ]
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

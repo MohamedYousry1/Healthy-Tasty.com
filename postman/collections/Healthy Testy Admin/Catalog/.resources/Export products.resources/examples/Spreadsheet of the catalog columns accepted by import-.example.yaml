@@ -1,0 +1,23 @@
+$kind: http-example
+name: Spreadsheet of the catalog columns accepted by import.
+request:
+  url: "{{baseUrl}}/admin/products/export"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  body:
+    type: text
+    content: string
+order: 1000

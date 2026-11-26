@@ -1,0 +1,72 @@
+$kind: http-example
+name: Banner created.
+request:
+  url: "{{baseUrl}}/admin/banners"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: image
+        src: ""
+        description: ""
+      - type: text
+        key: alt_ar
+        value: string
+        description: ""
+      - type: text
+        key: alt_en
+        value: string
+        description: ""
+      - type: text
+        key: link_url
+        value: string
+        description: ""
+      - type: text
+        key: sort_order
+        value: "4608"
+        description: ""
+      - type: text
+        key: starts_at
+        value: 1983-08-08T10:21:31.227Z
+        description: ""
+      - type: text
+        key: ends_at
+        value: 2013-12-31T21:59:49.760Z
+        description: ""
+      - type: text
+        key: is_active
+        value: "true"
+        description: ""
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 5063,
+          "image_url": "https://FmBsTgUZdXFSYNLoYCWoM.csdcV-HBElTxouCSc+rKlNlrUU,onTm,5wIQ0c90HT6zUxby-qph6FN2p8jZcz6X1WXUJBh1jzGcWnExaVNZ3Xguy",
+          "alt": {
+            "ar": "string",
+            "en": "string"
+          },
+          "link_url": "string",
+          "sort_order": 284,
+          "starts_at": "2021-05-09T23:01:23.757Z",
+          "ends_at": "1985-05-17T15:48:28.885Z",
+          "is_active": true
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

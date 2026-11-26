@@ -1,0 +1,21 @@
+$kind: http-request
+description: Manual field in this release. No carrier API is called.
+url: "{{baseUrl}}/admin/orders/:number/tracking"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: number
+    value: "{{orderPrepared}}"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "tracking_number": "LOCAL-1001"
+    }
+settings: {}
+examples: ./.resources/Set the tracking number.resources/examples
+order: 4000

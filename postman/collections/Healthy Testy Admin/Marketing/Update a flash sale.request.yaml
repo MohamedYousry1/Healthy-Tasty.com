@@ -1,0 +1,52 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/flash-sales/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "starts_at": "2020-12-14T15:37:22.988Z",
+      "ends_at": "1992-04-03T03:47:46.099Z",
+      "status": "active",
+      "items": [
+        {
+          "variant_id": 9309,
+          "discount_type": "percent",
+          "qty_allocated": 2762,
+          "sold_out_behavior": "revert_price",
+          "sale_price_piasters": 8650,
+          "percent_bp": 3264,
+          "max_per_customer": 4724
+        },
+        {
+          "variant_id": 2201,
+          "discount_type": "percent",
+          "qty_allocated": 592,
+          "sold_out_behavior": "revert_price",
+          "sale_price_piasters": 8032,
+          "percent_bp": 1788,
+          "max_per_customer": 2913
+        }
+      ],
+      "description": {
+        "ar": "string",
+        "en": "string"
+      },
+      "allow_coupons": false
+    }
+settings: {}
+examples: ./.resources/Update a flash sale.resources/examples
+order: 10000

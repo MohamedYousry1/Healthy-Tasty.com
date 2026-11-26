@@ -1,0 +1,14 @@
+$kind: http-request
+description: Sets `stopped_at` and status `ended`. The next cart read prices lines without the deal.
+url: "{{baseUrl}}/admin/flash-sales/:id/stop"
+method: POST
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Stop a flash sale now.resources/examples
+order: 11000

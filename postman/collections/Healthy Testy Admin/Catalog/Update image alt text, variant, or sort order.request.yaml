@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/products/:id/images/:imageId"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+  - key: imageId
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "product_variant_id": 4653,
+      "alt": {
+        "ar": "string",
+        "en": "string"
+      },
+      "sort_order": 2061
+    }
+settings: {}
+examples: ./.resources/Update image alt text, variant, or sort order.resources/examples
+order: 16000

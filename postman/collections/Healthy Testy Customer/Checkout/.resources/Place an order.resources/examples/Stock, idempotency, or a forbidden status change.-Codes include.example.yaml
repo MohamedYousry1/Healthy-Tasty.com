@@ -1,0 +1,61 @@
+$kind: http-example
+name: |
+  Stock, idempotency, or a forbidden status change.
+  Codes include `stock_unavailable`, `idempotency_conflict`, `invalid_status_transition`, `flash_limit`.
+request:
+  url: "{{baseUrl}}/orders"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Idempotency-Key
+      value: string
+      disabled: false
+      description: (Required) Required on order creation. Same actor and same body hash replays the stored response. A different body returns 409.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "payment_method": "cod",
+        "customer": {
+          "name": "Soha",
+          "mobile": "01000000000",
+          "email": null
+        },
+        "address": {
+          "governorate_id": 1,
+          "area_id": 12,
+          "line": "شارع التسعين",
+          "building": "5",
+          "floor": "2",
+          "apartment": "3"
+        },
+        "address_id": null
+      }
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

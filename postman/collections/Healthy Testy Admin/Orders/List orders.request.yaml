@@ -1,0 +1,35 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/orders?page=1&per_page=20&status=delivered&payment_method=paymob&governorate_id=7537&date_from=1981-02-28&date_to=1981-02-28&q=string"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: page
+    value: "1"
+    disabled: false
+  - key: per_page
+    value: "20"
+    disabled: false
+  - key: status
+    value: delivered
+    disabled: false
+  - key: payment_method
+    value: paymob
+    disabled: false
+  - key: governorate_id
+    value: "7537"
+    disabled: false
+  - key: date_from
+    value: 1981-02-28
+    disabled: false
+  - key: date_to
+    value: 1981-02-28
+    disabled: false
+  - key: q
+    value: string
+    disabled: false
+    description: Order number or mobile.
+settings: {}
+examples: ./.resources/List orders.resources/examples
+order: 1000

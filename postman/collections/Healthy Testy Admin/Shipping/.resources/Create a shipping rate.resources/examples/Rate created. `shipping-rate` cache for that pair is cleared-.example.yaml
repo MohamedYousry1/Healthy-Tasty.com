@@ -1,0 +1,44 @@
+$kind: http-example
+name: Rate created. `shipping:rate` cache for that pair is cleared.
+request:
+  url: "{{baseUrl}}/admin/shipping-rates"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "governorate_id": 9752,
+        "fee_piasters": 9796,
+        "eta_min_days": 256,
+        "eta_max_days": 1221,
+        "area_id": 9232,
+        "is_active": false
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 1500,
+          "governorate_id": 4183,
+          "fee_piasters": 4174,
+          "eta_min_days": 5478,
+          "eta_max_days": 3866,
+          "is_active": false,
+          "area_id": 2137
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

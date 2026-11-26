@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/products/:id"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "6328"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Active product detail.resources/examples
+order: 4000

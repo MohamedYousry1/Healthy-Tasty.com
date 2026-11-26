@@ -1,0 +1,42 @@
+$kind: http-example
+name: Customer token.
+request:
+  url: "{{baseUrl}}/auth/login"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "password": "string",
+        "email": "k9KTfcYH@W.ndr",
+        "mobile": "01239928397"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "token": "string",
+          "customer": {
+            "id": 2354,
+            "name": "string",
+            "email": "630IEKO4RhRS@ajgvgVAUjWFfHzPfqIVdHfXGdNFt.zwm",
+            "mobile": "string"
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

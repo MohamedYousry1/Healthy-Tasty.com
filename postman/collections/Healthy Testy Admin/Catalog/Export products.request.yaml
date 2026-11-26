@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/products/export"
+method: GET
+headers:
+  Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+settings: {}
+examples: ./.resources/Export products.resources/examples
+order: 21000

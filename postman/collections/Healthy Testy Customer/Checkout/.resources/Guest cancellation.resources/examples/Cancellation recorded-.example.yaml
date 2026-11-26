@@ -1,0 +1,38 @@
+$kind: http-example
+name: Cancellation recorded.
+request:
+  url: "{{baseUrl}}/orders/:number/cancellations"
+  method: POST
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: number
+      value: HT-20261103-000001
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "mobile": "01056436119",
+        "reason": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 978,
+          "type": "cancellation",
+          "status": "rejected",
+          "reason": "string"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,48 @@
+$kind: http-example
+name: Category created.
+request:
+  url: "{{baseUrl}}/admin/categories"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "slug": "string",
+        "parent_id": 7728,
+        "sort_order": 7100,
+        "is_active": false
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 4917,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "slug": "string",
+          "is_active": true,
+          "parent_id": 5821,
+          "sort_order": 1144
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

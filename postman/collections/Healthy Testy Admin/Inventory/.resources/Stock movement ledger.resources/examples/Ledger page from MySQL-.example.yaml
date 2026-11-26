@@ -1,0 +1,61 @@
+$kind: http-example
+name: Ledger page from MySQL.
+request:
+  url: "{{baseUrl}}/admin/stock-movements?page=1&per_page=20&product_variant_id=7537&type=outbound"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    page: "1"
+    per_page: "20"
+    product_variant_id: "7537"
+    type: outbound
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 8978,
+            "batch_id": 6719,
+            "product_variant_id": 9958,
+            "type": "adjustment",
+            "qty_delta": 9962,
+            "order_id": 8992,
+            "admin_id": 2000,
+            "note": "string",
+            "created_at": "2021-01-17T22:02:54.971Z"
+          },
+          {
+            "id": 1741,
+            "batch_id": 7865,
+            "product_variant_id": 5162,
+            "type": "inbound",
+            "qty_delta": 8717,
+            "order_id": 9671,
+            "admin_id": 1569,
+            "note": "string",
+            "created_at": "1997-02-22T22:51:45.465Z"
+          }
+        ],
+        "meta": {
+          "page": 1965,
+          "per_page": 3811,
+          "total": 3533,
+          "last_page": 9812
+        },
+        "errors": []
+      }
+order: 1000

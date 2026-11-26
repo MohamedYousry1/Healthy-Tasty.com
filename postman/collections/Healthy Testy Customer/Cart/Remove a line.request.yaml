@@ -1,0 +1,19 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/cart/items/:id"
+method: DELETE
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: "6328"
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Remove a line.resources/examples
+order: 5000

@@ -1,0 +1,41 @@
+$kind: http-example
+name: Note stored with the acting admin.
+request:
+  url: "{{baseUrl}}/admin/orders/:number/notes"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: number
+      value: string
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "body": "string"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 2280,
+          "body": "string",
+          "admin_id": 5563,
+          "created_at": "1967-05-27T22:27:13.712Z"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,47 @@
+name: Local
+values:
+  - key: orderPrepared
+    value: HT-1003
+    enabled: true
+  - key: adminPassword
+    value: change-me
+    enabled: true
+  - key: baseUrl
+    value: http://localhost:8000/api/v1
+    enabled: true
+  - key: orderDelivered
+    value: HT-1005
+    enabled: true
+  - key: orderReturnRequested
+    value: HT-1007
+    enabled: true
+  - key: customerCartToken
+    value: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    enabled: true
+  - key: adminEmail
+    value: admin@healthy-testy.local
+    enabled: true
+  - key: guestMobile
+    value: '01098765432'
+    enabled: true
+  - key: customerPassword
+    value: password
+    enabled: true
+  - key: orderGuestConfirmed
+    value: HT-1013
+    enabled: true
+  - key: orderOutForDelivery
+    value: HT-1004
+    enabled: true
+  - key: orderConfirmed
+    value: HT-1002
+    enabled: true
+  - key: guestCartToken
+    value: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    enabled: true
+  - key: couponCode
+    value: DEMO10
+    enabled: true
+  - key: customerEmail
+    value: customer@healthy-testy.local
+    enabled: true

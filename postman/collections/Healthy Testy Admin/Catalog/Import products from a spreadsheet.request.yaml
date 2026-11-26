@@ -1,0 +1,20 @@
+$kind: http-request
+description: |
+  Multipart field `file`. A bad row does not drop a valid row.
+  Columns: bilingual names, descriptions, and ingredients, `sku`, `price_piasters`, `category_slug`, `brand_slug`, comma-separated allergen and dietary codes, and nutrition per 100g and per serving.
+  Accepted rows run as the `products:import` job, then increment `catalog:version` and clear affected product keys.
+url: "{{baseUrl}}/admin/products/import"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ""
+      description: "(Required) "
+settings: {}
+examples: ./.resources/Import products from a spreadsheet.resources/examples
+order: 20000

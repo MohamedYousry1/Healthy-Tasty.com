@@ -1,0 +1,63 @@
+$kind: http-example
+name: Banners from MySQL, including inactive ones.
+request:
+  url: "{{baseUrl}}/admin/banners"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 5921,
+            "image_url": "https://gOtkOA.ljxyKg5+aWx0XzNRYBZvaUwJBQmSbX2P1ljRZBbny.HL2DG",
+            "alt": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "link_url": "string",
+            "sort_order": 4248,
+            "starts_at": "1960-10-16T05:18:20.255Z",
+            "ends_at": "1962-01-17T00:39:41.792Z",
+            "is_active": false
+          },
+          {
+            "id": 6060,
+            "image_url": "http://ktITqdulB.phor-u0iTHIURO90uwirMRSQR",
+            "alt": {
+              "ar": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "en": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            "link_url": "string",
+            "sort_order": 8876,
+            "starts_at": "2016-07-16T13:21:54.668Z",
+            "ends_at": "1966-04-16T02:55:41.420Z",
+            "is_active": false
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,28 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/categories/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "slug": "string",
+      "parent_id": 7728,
+      "sort_order": 7100,
+      "is_active": false
+    }
+settings: {}
+examples: ./.resources/Update a category.resources/examples
+order: 3000

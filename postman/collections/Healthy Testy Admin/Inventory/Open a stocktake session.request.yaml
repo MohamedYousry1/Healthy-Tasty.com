@@ -1,0 +1,17 @@
+$kind: http-request
+description: The TRD defines the session columns and this route, not a request body. An empty object opens the session for the acting admin.
+url: "{{baseUrl}}/admin/stocktakes"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "key_0": "string",
+      "key_1": true
+    }
+settings: {}
+examples: ./.resources/Open a stocktake session.resources/examples
+order: 8000

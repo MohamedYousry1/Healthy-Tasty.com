@@ -1,0 +1,51 @@
+$kind: http-example
+name: FAQs including inactive ones.
+request:
+  url: "{{baseUrl}}/admin/faqs"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "question": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "answer": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "sort_order": 8364,
+            "is_active": false,
+            "id": 7227
+          },
+          {
+            "question": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "answer": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "sort_order": 8907,
+            "is_active": false,
+            "id": 9908
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

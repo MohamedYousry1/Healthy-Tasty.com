@@ -1,0 +1,11 @@
+$kind: http-request
+description: |
+  Slice 2. Includes sales whose Cairo time is inside the window and `stopped_at` is empty.
+  Cached as `marketing:flash-today` for 60 seconds. The cached remaining quantity is for display and does not authorize a sale.
+url: "{{baseUrl}}/flash-sales/today"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Flash sales active in Cairo right now.resources/examples
+order: 1000

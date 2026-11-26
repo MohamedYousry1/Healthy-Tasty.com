@@ -1,0 +1,9 @@
+$kind: http-request
+description: Slice 3. WhatsApp is a store setting rendered as `https://wa.me/{number}`, not the WhatsApp Business API.
+url: "{{baseUrl}}/contact"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/Phone, email, WhatsApp number, and wa.me link.resources/examples
+order: 3000

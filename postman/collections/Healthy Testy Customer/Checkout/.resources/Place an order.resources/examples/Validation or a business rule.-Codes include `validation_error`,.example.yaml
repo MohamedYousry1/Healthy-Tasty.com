@@ -1,0 +1,61 @@
+$kind: http-example
+name: |
+  Validation or a business rule.
+  Codes include `validation_error`, `coupon_invalid`, `coupon_minimum`, `coupon_limit`, `coupon_not_combinable`, `opened_not_returnable`, `return_window_closed`.
+request:
+  url: "{{baseUrl}}/orders"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Idempotency-Key
+      value: string
+      disabled: false
+      description: (Required) Required on order creation. Same actor and same body hash replays the stored response. A different body returns 409.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "payment_method": "cod",
+        "customer": {
+          "name": "Soha",
+          "mobile": "01000000000",
+          "email": null
+        },
+        "address": {
+          "governorate_id": 1,
+          "area_id": 12,
+          "line": "شارع التسعين",
+          "building": "5",
+          "floor": "2",
+          "apartment": "3"
+        },
+        "address_id": null
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 3000

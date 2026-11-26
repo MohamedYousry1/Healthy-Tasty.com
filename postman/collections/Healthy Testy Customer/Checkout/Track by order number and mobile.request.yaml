@@ -1,0 +1,18 @@
+$kind: http-request
+description: Mobile must match the order. Not cached.
+url: "{{baseUrl}}/orders/track?number={{orderOutForDelivery}}&mobile={{guestMobile}}"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: number
+    value: "{{orderOutForDelivery}}"
+    disabled: false
+    description: "(Required) "
+  - key: mobile
+    value: "{{guestMobile}}"
+    disabled: false
+    description: (Required) Egyptian mobile stored as 11 digits starting with 01.
+settings: {}
+examples: ./.resources/Track by order number and mobile.resources/examples
+order: 2000

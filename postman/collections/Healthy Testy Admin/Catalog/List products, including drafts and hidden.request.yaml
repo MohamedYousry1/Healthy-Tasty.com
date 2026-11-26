@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/products?q=string&page=1&per_page=20&status=draft"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  q: string
+  page: "1"
+  per_page: "20"
+  status: draft
+settings: {}
+examples: ./.resources/List products, including drafts and hidden.resources/examples
+order: 11000

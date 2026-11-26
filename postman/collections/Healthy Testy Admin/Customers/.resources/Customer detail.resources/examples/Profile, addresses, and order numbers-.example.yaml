@@ -1,0 +1,68 @@
+$kind: http-example
+name: Profile, addresses, and order numbers.
+request:
+  url: "{{baseUrl}}/admin/customers/:id"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 9420,
+          "name": "string",
+          "mobile": "string",
+          "email": "string",
+          "order_count": 4539,
+          "order_total_piasters": 7691,
+          "addresses": [
+            {
+              "id": 6270,
+              "label": "string",
+              "line": "string",
+              "building": "string",
+              "floor": "string",
+              "apartment": "string",
+              "governorate_id": 8293,
+              "area_id": 1181,
+              "is_default": true
+            },
+            {
+              "id": 1611,
+              "label": "string",
+              "line": "string",
+              "building": "string",
+              "floor": "string",
+              "apartment": "string",
+              "governorate_id": 2564,
+              "area_id": 6670,
+              "is_default": true
+            }
+          ],
+          "order_numbers": [
+            "string",
+            "string"
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

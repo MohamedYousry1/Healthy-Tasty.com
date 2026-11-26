@@ -1,0 +1,47 @@
+$kind: http-example
+name: Rates from MySQL. One governorate-level rate has a null area. One area-level rate is unique per area.
+request:
+  url: "{{baseUrl}}/admin/shipping-rates"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 33,
+            "governorate_id": 6592,
+            "fee_piasters": 2706,
+            "eta_min_days": 1376,
+            "eta_max_days": 5454,
+            "is_active": true,
+            "area_id": 8238
+          },
+          {
+            "id": 6999,
+            "governorate_id": 3726,
+            "fee_piasters": 535,
+            "eta_min_days": 2241,
+            "eta_max_days": 6499,
+            "is_active": true,
+            "area_id": 434
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,30 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/faqs/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "question": {
+        "ar": "string",
+        "en": "string"
+      },
+      "answer": {
+        "ar": "string",
+        "en": "string"
+      },
+      "sort_order": 2550,
+      "is_active": true
+    }
+settings: {}
+examples: ./.resources/Update an FAQ.resources/examples
+order: 5000

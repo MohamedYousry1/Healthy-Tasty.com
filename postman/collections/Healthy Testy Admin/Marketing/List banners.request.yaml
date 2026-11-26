@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/banners"
+method: GET
+headers:
+  Accept: application/json
+settings: {}
+examples: ./.resources/List banners.resources/examples
+order: 13000

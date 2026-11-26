@@ -1,0 +1,45 @@
+$kind: http-example
+name: Cached as `marketing:banners` for 60 seconds.
+request:
+  url: "{{baseUrl}}/banners"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 1804,
+            "image_url": "https://jxxSKltAPNcxzqFVXWUROCgGozgrNBfO.nrvdz-dUwvU3GwzDvxVSP7hpvWNN,YEyKjGNcrHcEgfn",
+            "alt": {
+              "ar": "string",
+              "en": "string"
+            },
+            "sort_order": 8999,
+            "link_url": "https://xKXol.ftD9kRoifAOJbrxXVzXQd"
+          },
+          {
+            "id": 3381,
+            "image_url": "http://cUSPbQU.zdoymxI.GD",
+            "alt": {
+              "ar": "string",
+              "en": "string"
+            },
+            "sort_order": 7282,
+            "link_url": "https://WVKOKUVXhQmBQCelssFKA.atdaEc,0KpqVnasCL"
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

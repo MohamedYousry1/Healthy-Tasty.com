@@ -1,0 +1,13 @@
+$kind: http-request
+description: |
+  Runs after two characters, on normalized product and brand names only. Limit 10.
+  Rate limit 60 requests per minute per IP. Cached as `search:suggest:{normalized q}` for 10 minutes.
+url: "{{baseUrl}}/search/suggestions?q=string"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  q: string
+settings: {}
+examples: ./.resources/Name and brand suggestions.resources/examples
+order: 1000

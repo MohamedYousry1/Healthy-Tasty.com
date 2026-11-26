@@ -1,0 +1,25 @@
+$kind: http-request
+description: Clears `content:faqs`.
+url: "{{baseUrl}}/admin/faqs"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "question": {
+        "ar": "string",
+        "en": "string"
+      },
+      "answer": {
+        "ar": "string",
+        "en": "string"
+      },
+      "sort_order": 2550,
+      "is_active": true
+    }
+settings: {}
+examples: ./.resources/Create an FAQ.resources/examples
+order: 4000

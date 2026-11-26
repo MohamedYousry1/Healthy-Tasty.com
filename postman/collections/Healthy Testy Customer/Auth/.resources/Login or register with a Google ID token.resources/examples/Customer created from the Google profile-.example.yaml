@@ -1,0 +1,40 @@
+$kind: http-example
+name: Customer created from the Google profile.
+request:
+  url: "{{baseUrl}}/auth/google"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id_token": "string"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "token": "string",
+          "customer": {
+            "id": 2354,
+            "name": "string",
+            "email": "630IEKO4RhRS@ajgvgVAUjWFfHzPfqIVdHfXGdNFt.zwm",
+            "mobile": "string"
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 2000

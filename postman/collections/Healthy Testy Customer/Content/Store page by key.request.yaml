@@ -1,0 +1,14 @@
+$kind: http-request
+description: "Slice 3. Keys: `about`, `returns`, `shipping`, `contact`. Cached 24 hours."
+url: "{{baseUrl}}/pages/:key"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: key
+    value: about
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Store page by key.resources/examples
+order: 1000

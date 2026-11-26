@@ -1,0 +1,60 @@
+$kind: http-example
+name: FAQ created.
+request:
+  url: "{{baseUrl}}/admin/faqs"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "question": {
+          "ar": "string",
+          "en": "string"
+        },
+        "answer": {
+          "ar": "string",
+          "en": "string"
+        },
+        "sort_order": 2550,
+        "is_active": true
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "question": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "answer": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "sort_order": 4787,
+          "is_active": false,
+          "id": 6698
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

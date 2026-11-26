@@ -1,0 +1,26 @@
+$kind: http-request
+description: |
+  Approval returns quantity to the batch when `expires_on` is still valid, and releases the coupon in slice 2.
+  Paid Paymob moves money to `refund_pending`, then to `refunded` after the refund call succeeds.
+  Uncollected COD returns to `unpaid`. Collected COD becomes `refund_pending` and is marked `refunded` by an admin decision.
+  Rejection of a return sends the operational status back to `delivered`.
+url: "{{baseUrl}}/admin/return-requests/:id/decision"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "decision": "approved",
+      "note": "العبوة مغلقة"
+    }
+settings: {}
+examples: ./.resources/Approve or reject a return or cancellation.resources/examples
+order: 6000

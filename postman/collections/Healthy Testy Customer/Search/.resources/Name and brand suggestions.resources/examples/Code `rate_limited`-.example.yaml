@@ -1,0 +1,35 @@
+$kind: http-example
+name: Code `rate_limited`.
+request:
+  url: "{{baseUrl}}/search/suggestions?q=string"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    q: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 429
+  statusText: Too Many Requests
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

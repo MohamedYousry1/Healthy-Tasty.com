@@ -1,0 +1,26 @@
+$kind: http-request
+description: |
+  Area rate wins when one exists, otherwise the governorate rate.
+  Free-shipping threshold comes from store settings.
+  The quote body itself is not cached because cart lines change.
+url: "{{baseUrl}}/cart/shipping-quote"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "governorate_id": 1,
+      "area_id": 12
+    }
+settings: {}
+examples: ./.resources/Price shipping for the current cart.resources/examples
+order: 6000

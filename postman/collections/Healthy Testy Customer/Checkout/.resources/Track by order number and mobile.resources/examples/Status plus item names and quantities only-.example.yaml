@@ -1,0 +1,48 @@
+$kind: http-example
+name: Status plus item names and quantities only.
+request:
+  url: "{{baseUrl}}/orders/track?number=HT-20261103-000001&mobile=01000000000"
+  method: GET
+  headers:
+    Accept: application/json
+  queryParams:
+    number: HT-20261103-000001
+    mobile: "01000000000"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "number": "string",
+          "status": "string",
+          "payment_status": "string",
+          "items": [
+            {
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "qty": 706
+            },
+            {
+              "name": {
+                "ar": "string",
+                "en": "string"
+              },
+              "qty": 8945
+            }
+          ],
+          "tracking_number": "string"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

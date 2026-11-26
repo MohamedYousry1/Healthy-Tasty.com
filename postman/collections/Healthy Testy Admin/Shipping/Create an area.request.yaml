@@ -1,0 +1,21 @@
+$kind: http-request
+description: Clears `shipping:governorates`.
+url: "{{baseUrl}}/admin/areas"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "governorate_id": 890,
+      "name": {
+        "ar": "string",
+        "en": "string"
+      },
+      "is_active": false
+    }
+settings: {}
+examples: ./.resources/Create an area.resources/examples
+order: 2000

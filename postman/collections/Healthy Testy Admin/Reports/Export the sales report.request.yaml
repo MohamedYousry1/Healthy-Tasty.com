@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/reports/sales/export?format=pdf&date_from=1981-02-28&date_to=1981-02-28"
+method: GET
+headers:
+  Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+queryParams:
+  - key: format
+    value: pdf
+    disabled: false
+    description: "(Required) "
+  - key: date_from
+    value: 1981-02-28
+    disabled: false
+  - key: date_to
+    value: 1981-02-28
+    disabled: false
+settings: {}
+examples: ./.resources/Export the sales report.resources/examples
+order: 5000

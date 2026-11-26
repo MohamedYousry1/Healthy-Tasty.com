@@ -1,0 +1,39 @@
+$kind: http-example
+name: Batches approaching expiry. Read from MySQL.
+request:
+  url: "{{baseUrl}}/admin/reports/expiry"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "batch_id": 4468,
+            "expires_on": "2020-06-20",
+            "qty_on_hand": 6809
+          },
+          {
+            "batch_id": 4295,
+            "expires_on": "1977-10-20",
+            "qty_on_hand": 8245
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

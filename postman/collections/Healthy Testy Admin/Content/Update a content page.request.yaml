@@ -1,0 +1,28 @@
+$kind: http-request
+description: Clears `content:page:{key}`.
+url: "{{baseUrl}}/admin/pages/:key"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: key
+    value: returns
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "title": {
+        "ar": "string",
+        "en": "string"
+      },
+      "body": {
+        "ar": "string",
+        "en": "string"
+      }
+    }
+settings: {}
+examples: ./.resources/Update a content page.resources/examples
+order: 2000

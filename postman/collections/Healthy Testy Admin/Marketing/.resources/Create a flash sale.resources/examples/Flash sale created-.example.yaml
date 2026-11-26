@@ -1,0 +1,83 @@
+$kind: http-example
+name: Flash sale created.
+request:
+  url: "{{baseUrl}}/admin/flash-sales"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "name": {
+          "ar": "عرض اليوم",
+          "en": "Today deal"
+        },
+        "description": {
+          "ar": "...",
+          "en": "..."
+        },
+        "starts_at": "2026-11-04T10:00:00+02:00",
+        "ends_at": "2026-11-04T22:00:00+02:00",
+        "allow_coupons": false,
+        "status": "scheduled",
+        "items": [
+          {
+            "variant_id": 40,
+            "discount_type": "price",
+            "sale_price_piasters": 7000,
+            "qty_allocated": 20,
+            "max_per_customer": 3,
+            "sold_out_behavior": "show_sold_out"
+          }
+        ]
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "starts_at": "1992-12-06T19:08:45.448Z",
+          "ends_at": "1963-01-21T15:23:32.797Z",
+          "status": "ended",
+          "items": [
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          ],
+          "description": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "allow_coupons": true,
+          "id": 9285,
+          "stopped_at": "2025-06-21T05:04:03.069Z"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

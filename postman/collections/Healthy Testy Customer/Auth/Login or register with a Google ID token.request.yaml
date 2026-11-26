@@ -1,0 +1,25 @@
+$kind: http-request
+description: |
+  Verified with `google/auth` against audience `GOOGLE_CLIENT_ID` and issuer `accounts.google.com` or `https://accounts.google.com`.
+  Match `google_sub`, then email. A new account may omit mobile because email is present.
+  Optional cart header merges the visitor cart.
+url: "{{baseUrl}}/auth/google"
+method: POST
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: When present on register, login, or Google sign-in, the visitor cart merges into the account.
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id_token": "string"
+    }
+settings: {}
+examples: ./.resources/Login or register with a Google ID token.resources/examples
+order: 3000

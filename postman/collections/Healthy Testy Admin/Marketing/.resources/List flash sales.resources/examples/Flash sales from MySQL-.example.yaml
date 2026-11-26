@@ -1,0 +1,73 @@
+$kind: http-example
+name: Flash sales from MySQL.
+request:
+  url: "{{baseUrl}}/admin/flash-sales"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "ends_at": "2003-09-22T10:24:32.411Z",
+            "id": 3707,
+            "items": [
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            ],
+            "name": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "starts_at": "2010-02-08T06:29:16.995Z",
+            "status": "ended",
+            "description": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "allow_coupons": false,
+            "stopped_at": "2002-02-21T15:56:09.365Z"
+          },
+          {
+            "ends_at": "2002-04-05T07:32:15.248Z",
+            "id": 9625,
+            "items": [
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            ],
+            "name": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "starts_at": "1957-04-07T11:56:48.801Z",
+            "status": "ended",
+            "description": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "allow_coupons": true,
+            "stopped_at": "1956-01-21T09:07:08.717Z"
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

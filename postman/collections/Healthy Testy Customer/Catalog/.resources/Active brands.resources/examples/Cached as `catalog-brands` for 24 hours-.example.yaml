@@ -1,0 +1,39 @@
+$kind: http-example
+name: Cached as `catalog:brands` for 24 hours.
+request:
+  url: "{{baseUrl}}/brands"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 6480,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          },
+          {
+            "id": 4435,
+            "name": {
+              "ar": "string",
+              "en": "string"
+            }
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

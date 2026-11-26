@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/reports/shipping-returns?date_from=1981-02-28&date_to=1981-02-28"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  date_from: 1981-02-28
+  date_to: 1981-02-28
+settings: {}
+examples: ./.resources/Shipping and returns report.resources/examples
+order: 4000

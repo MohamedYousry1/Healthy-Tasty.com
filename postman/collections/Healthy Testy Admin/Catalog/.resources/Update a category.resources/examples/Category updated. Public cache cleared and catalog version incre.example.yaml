@@ -1,0 +1,53 @@
+$kind: http-example
+name: Category updated. Public cache cleared and catalog version incremented.
+request:
+  url: "{{baseUrl}}/admin/categories/:id"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "name": {
+          "ar": "string",
+          "en": "string"
+        },
+        "slug": "string",
+        "parent_id": 7728,
+        "sort_order": 7100,
+        "is_active": false
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 4917,
+          "name": {
+            "ar": "string",
+            "en": "string"
+          },
+          "slug": "string",
+          "is_active": true,
+          "parent_id": 5821,
+          "sort_order": 1144
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

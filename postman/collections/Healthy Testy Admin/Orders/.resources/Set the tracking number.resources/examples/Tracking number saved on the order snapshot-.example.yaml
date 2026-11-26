@@ -1,0 +1,92 @@
+$kind: http-example
+name: Tracking number saved on the order snapshot.
+request:
+  url: "{{baseUrl}}/admin/orders/:number/tracking"
+  method: PATCH
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: number
+      value: string
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "tracking_number": "LOCAL-1001"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "number": "string",
+          "status": "<string>",
+          "payment_status": "failed",
+          "payment_method": "paymob",
+          "customer_id": 8083,
+          "guest_name": "string",
+          "guest_mobile": "string",
+          "guest_email": "string",
+          "governorate_id": 924,
+          "area_id": 8033,
+          "address_line": "string",
+          "merchandise_subtotal_piasters": 628,
+          "flash_discount_piasters": 2279,
+          "coupon_discount_piasters": 2375,
+          "coupon_code": "string",
+          "shipping_fee_piasters": 691,
+          "total_piasters": 2650,
+          "tracking_number": "string",
+          "reservation_expires_at": "1971-12-29T10:15:52.995Z",
+          "lines": [
+            {
+              "sku": "string",
+              "qty": 5622,
+              "unit_base_price_piasters": 6078,
+              "unit_sale_price_piasters": 8270,
+              "line_total_piasters": 7491
+            },
+            {
+              "sku": "string",
+              "qty": 5929,
+              "unit_base_price_piasters": 9146,
+              "unit_sale_price_piasters": 3307,
+              "line_total_piasters": 2223
+            }
+          ],
+          "payments": [
+            {
+              "provider": "paymob",
+              "status": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "amount_piasters": 7983,
+              "paymob_order_id": "string",
+              "paymob_transaction_id": "string"
+            },
+            {
+              "provider": "paymob",
+              "status": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              },
+              "amount_piasters": 5468,
+              "paymob_order_id": "string",
+              "paymob_transaction_id": "string"
+            }
+          ]
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

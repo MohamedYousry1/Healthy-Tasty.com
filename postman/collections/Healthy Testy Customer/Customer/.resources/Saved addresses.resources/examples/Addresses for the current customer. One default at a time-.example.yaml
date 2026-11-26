@@ -1,0 +1,53 @@
+$kind: http-example
+name: Addresses for the current customer. One default at a time.
+request:
+  url: "{{baseUrl}}/customer/addresses"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 5665,
+            "governorate_id": 8126,
+            "line": "string",
+            "is_default": false,
+            "label": "string",
+            "area_id": 3067,
+            "building": "string",
+            "floor": "string",
+            "apartment": "string",
+            "notes": "string"
+          },
+          {
+            "id": 2683,
+            "governorate_id": 9932,
+            "line": "string",
+            "is_default": true,
+            "label": "string",
+            "area_id": 6643,
+            "building": "string",
+            "floor": "string",
+            "apartment": "string",
+            "notes": "string"
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

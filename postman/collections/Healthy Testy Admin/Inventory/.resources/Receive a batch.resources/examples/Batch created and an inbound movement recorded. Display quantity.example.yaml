@@ -1,0 +1,47 @@
+$kind: http-example
+name: Batch created and an inbound movement recorded. Display quantity cache for the variant is cleared.
+request:
+  url: "{{baseUrl}}/admin/variants/:id/batches"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "lot_code": "L2601",
+        "expires_on": "2027-02-01",
+        "qty_on_hand": 40,
+        "unit_cost_piasters": 5000
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 1046,
+          "lot_code": "string",
+          "expires_on": "2023-08-12",
+          "qty_on_hand": 1363,
+          "qty_reserved": 2267,
+          "unit_cost_piasters": 6939,
+          "product_variant_id": 2155
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

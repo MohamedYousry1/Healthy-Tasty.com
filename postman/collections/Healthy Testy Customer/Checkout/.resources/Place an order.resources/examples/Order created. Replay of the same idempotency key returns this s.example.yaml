@@ -1,0 +1,57 @@
+$kind: http-example
+name: Order created. Replay of the same idempotency key returns this stored payload and status.
+request:
+  url: "{{baseUrl}}/orders"
+  method: POST
+  headers:
+    - key: X-Cart-Token
+      value: stringstringstringstringstringstringstringstringstringstringstri
+      disabled: false
+      description: "(Required) "
+    - key: Idempotency-Key
+      value: string
+      disabled: false
+      description: (Required) Required on order creation. Same actor and same body hash replays the stored response. A different body returns 409.
+    - key: Accept
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "payment_method": "cod",
+        "customer": {
+          "name": "Soha",
+          "mobile": "01000000000",
+          "email": null
+        },
+        "address": {
+          "governorate_id": 1,
+          "area_id": 12,
+          "line": "شارع التسعين",
+          "building": "5",
+          "floor": "2",
+          "apartment": "3"
+        },
+        "address_id": null
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "number": "HT-20261103-000001",
+          "status": "confirmed",
+          "payment_status": "cod_pending",
+          "payment_method": "cod",
+          "total_piasters": 23500,
+          "payment": null
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,42 @@
+$kind: http-example
+name: Unknown resource. Code `not_found`.
+request:
+  url: "{{baseUrl}}/orders/:number/cancellations"
+  method: POST
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: number
+      value: HT-20261103-000001
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "mobile": "01056436119",
+        "reason": "string"
+      }
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {},
+        "meta": {},
+        "errors": [
+          {
+            "code": "idempotency_conflict",
+            "message": {
+              "ar": "string",
+              "en": "string"
+            },
+            "field": "name.ar"
+          }
+        ]
+      }
+order: 2000

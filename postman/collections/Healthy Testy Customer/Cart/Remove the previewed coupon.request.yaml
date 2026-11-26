@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/cart/coupon"
+method: DELETE
+headers:
+  - key: X-Cart-Token
+    value: "{{guestCartToken}}"
+    disabled: false
+    description: "(Required) "
+  - key: Accept
+    value: application/json
+settings: {}
+examples: ./.resources/Remove the previewed coupon.resources/examples
+order: 8000

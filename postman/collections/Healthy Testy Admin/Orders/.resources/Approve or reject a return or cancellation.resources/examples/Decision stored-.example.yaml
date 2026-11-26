@@ -1,0 +1,41 @@
+$kind: http-example
+name: Decision stored.
+request:
+  url: "{{baseUrl}}/admin/return-requests/:id/decision"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "decision": "approved",
+        "note": "العبوة مغلقة"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "id": 8492,
+          "status": "rejected",
+          "resolution_note": "string"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,143 @@
+$kind: http-example
+name: Full product including hidden and draft.
+request:
+  url: "{{baseUrl}}/admin/products/:id"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  pathVariables:
+    - key: id
+      value: "7537"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "brand_id": 548,
+          "category_id": 1736,
+          "id": 8629,
+          "name": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "status": "active",
+          "description": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "ingredients": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "storage": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "country_of_origin": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "manufacturer": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "food_authority_license": "string",
+          "expiry_display": "nearest_batch",
+          "shelf_life_months": 8460,
+          "allergen_ids": [
+            2228,
+            6262
+          ],
+          "dietary_tag_ids": [
+            4060,
+            2294
+          ],
+          "certifications": [
+            {
+              "name": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            },
+            {
+              "name": {
+                "value": "<Error: Too many levels of nesting to fake this schema>"
+              }
+            }
+          ],
+          "nutrition": {
+            "serving_size": 2017.1149377711117,
+            "serving_unit": "string",
+            "per_100": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "per_serving": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "variants": [
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          ],
+          "meta_title": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          },
+          "meta_description": {
+            "ar": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            },
+            "en": {
+              "value": "<Error: Too many levels of nesting to fake this schema>"
+            }
+          }
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

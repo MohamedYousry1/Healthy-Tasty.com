@@ -1,0 +1,54 @@
+$kind: http-example
+name: Name, mobile, email, order count, and order total.
+request:
+  url: "{{baseUrl}}/admin/customers?q=string&page=1&per_page=20"
+  method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: application/json
+  queryParams:
+    q: string
+    page: "1"
+    per_page: "20"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 3422,
+            "name": "string",
+            "mobile": "string",
+            "email": "string",
+            "order_count": 5324,
+            "order_total_piasters": 4858
+          },
+          {
+            "id": 2648,
+            "name": "string",
+            "mobile": "string",
+            "email": "string",
+            "order_count": 6074,
+            "order_total_piasters": 2814
+          }
+        ],
+        "meta": {
+          "page": 5185,
+          "per_page": 1630,
+          "total": 8476,
+          "last_page": 9287
+        },
+        "errors": []
+      }
+order: 1000

@@ -1,0 +1,73 @@
+$kind: http-example
+name: Cached as `shipping:governorates` for 24 hours. Fees are not on this payload.
+request:
+  url: "{{baseUrl}}/governorates"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 7203,
+            "code": "string",
+            "name": {
+              "ar": "string",
+              "en": "string"
+            },
+            "areas": [
+              {
+                "id": 3526,
+                "name": {
+                  "ar": "string",
+                  "en": "string"
+                }
+              },
+              {
+                "id": 4298,
+                "name": {
+                  "ar": "string",
+                  "en": "string"
+                }
+              }
+            ]
+          },
+          {
+            "id": 6277,
+            "code": "string",
+            "name": {
+              "ar": "string",
+              "en": "string"
+            },
+            "areas": [
+              {
+                "id": 4248,
+                "name": {
+                  "ar": "string",
+                  "en": "string"
+                }
+              },
+              {
+                "id": 6757,
+                "name": {
+                  "ar": "string",
+                  "en": "string"
+                }
+              }
+            ]
+          }
+        ],
+        "meta": {},
+        "errors": []
+      }
+order: 1000

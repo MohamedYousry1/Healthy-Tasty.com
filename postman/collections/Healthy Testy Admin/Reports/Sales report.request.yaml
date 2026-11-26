@@ -1,0 +1,12 @@
+$kind: http-request
+description: Read from MySQL on every request. Same order and profit rules as overview.
+url: "{{baseUrl}}/admin/reports/sales?date_from=1981-02-28&date_to=1981-02-28"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  date_from: 1981-02-28
+  date_to: 1981-02-28
+settings: {}
+examples: ./.resources/Sales report.resources/examples
+order: 2000

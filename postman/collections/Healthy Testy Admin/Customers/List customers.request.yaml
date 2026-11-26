@@ -1,0 +1,13 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/customers?q=string&page=1&per_page=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  q: string
+  page: "1"
+  per_page: "20"
+settings: {}
+examples: ./.resources/List customers.resources/examples
+order: 1000

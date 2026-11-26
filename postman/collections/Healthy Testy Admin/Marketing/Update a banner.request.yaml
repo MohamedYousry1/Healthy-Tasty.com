@@ -1,0 +1,42 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/admin/banners/:id"
+method: PATCH
+headers:
+  Content-Type: multipart/form-data
+  Accept: application/json
+pathVariables:
+  - key: id
+    value: "7537"
+    disabled: false
+    description: "(Required) "
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: ""
+    - type: text
+      key: alt_ar
+      value: string
+    - type: text
+      key: alt_en
+      value: string
+    - type: text
+      key: link_url
+      value: string
+    - type: text
+      key: sort_order
+      value: "4608"
+    - type: text
+      key: starts_at
+      value: 1983-08-08T10:21:31.227Z
+    - type: text
+      key: ends_at
+      value: 2013-12-31T21:59:49.760Z
+    - type: text
+      key: is_active
+      value: "true"
+settings: {}
+examples: ./.resources/Update a banner.resources/examples
+order: 15000

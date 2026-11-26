@@ -1,0 +1,20 @@
+$kind: http-request
+description: |
+  Cached for 60 seconds at `reports:overview:{period}`.
+  Counted orders are `confirmed` through `delivered` and `return_requested`.
+  `cancelled`, `payment_failed`, and `expired` are excluded.
+  A refund is deducted on the refund date.
+  Profit is net merchandise after discounts minus `qty * unit_cost_piasters` of committed allocations.
+  Shipping is a separate figure and is not inside merchandise profit.
+url: "{{baseUrl}}/admin/reports/overview?period=week"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: period
+    value: week
+    disabled: false
+    description: "(Required) "
+settings: {}
+examples: ./.resources/Sales overview.resources/examples
+order: 1000
