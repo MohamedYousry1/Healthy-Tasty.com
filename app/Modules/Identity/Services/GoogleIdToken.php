@@ -27,6 +27,13 @@ final class GoogleIdToken
             ], 401);
         }
 
+        if (($payload['email_verified'] ?? false) !== true) {
+            throw new BusinessException('unauthenticated', [
+                'ar' => 'البريد الإلكتروني غير موثق من جوجل',
+                'en' => 'Google email is not verified',
+            ], 401);
+        }
+
         return $payload;
     }
 }

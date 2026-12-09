@@ -2,14 +2,16 @@
 
 namespace App\Modules\Identity\Models;
 
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class Customer extends Authenticatable
+class Customer extends Authenticatable implements MustVerifyEmail
 {
-    use CanResetPassword, HasApiTokens, Notifiable;
+    use CanResetPassword, HasApiTokens, MustVerifyEmailTrait, Notifiable;
 
     protected $fillable = ['name', 'email', 'mobile', 'password', 'google_sub', 'email_verified_at'];
 
@@ -28,5 +30,10 @@ class Customer extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new \App\Modules\Identity\Notifications\CustomerResetPassword($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new \App\Modules\Identity\Notifications\CustomerVerifyEmail);
     }
 }

@@ -31,6 +31,9 @@ final class AuthService
             'mobile' => $mobile,
             'password' => $input['password'],
         ]);
+        if ($email !== null) {
+            $this->sendVerification($customer);
+        }
         $this->carts->merge($customer, $cartToken);
 
         return $this->tokenPayload($customer);
@@ -47,8 +50,8 @@ final class AuthService
             ], 422, 'email');
         }
         $customer = Customer::query()
-            ->when($email, fn ($q) => $q->where('email', $email))
-            ->when($mobile, fn ($q) => $q->where('mobile', $mobile))
+            ->when($email, fn($q) => $q->where('email', $email))
+            ->when($mobile, fn($q) => $q->where('mobile', $mobile))
             ->first();
         if ($customer === null || ! Hash::check((string) ($input['password'] ?? ''), (string) $customer->password)) {
             throw new BusinessException('unauthenticated', [
@@ -68,7 +71,10 @@ final class AuthService
         $email = $this->blank($payload['email'] ?? null);
         $customer = Customer::query()->where('google_sub', $sub)->first();
         if ($customer === null && $email !== null) {
-            $customer = Customer::query()->where('email', $email)->first();
+            $existingEmail = Customer::query()->where('email', $email)->first();
+            if ($existingEmail !== null) {
+                $customer = $this->linkGoogle($existingEmail, $sub);
+            }
         }
         if ($customer === null) {
             $customer = Customer::query()->create([
@@ -77,15 +83,40 @@ final class AuthService
                 'mobile' => null,
                 'google_sub' => $sub,
                 'password' => Str::random(40),
+                'email_verified_at' => $email !== null ? now() : null,
             ]);
-        } elseif ($customer->google_sub === null) {
-            $customer->update(['google_sub' => $sub]);
         }
         $this->carts->merge($customer, $cartToken);
 
         return $this->tokenPayload($customer);
     }
 
+    /**
+     * Decide whether a Google identity may attach to an account found by email.
+     * Google has already proven the caller controls this email, so the only question
+     * is whether the existing account can be trusted to belong to that same person.
+     */
+
+    private function linkGoogle(Customer $customer, string $sub): Customer
+    {
+        if ($customer->google_sub !== null) {
+            throw new BusinessException('conflict', [
+                'ar' => 'هذا البريد مرتبط بحساب جوجل آخر',
+                'en' => 'This email is linked to a different Google account',
+            ], 409);
+        }
+        // reset() marks the email verified and revokes tokens, and the next Google sign-in links.
+        if ($customer->email_verified_at === null) {
+            Password::broker('customers')->sendResetLink(['email' => $customer->email]);
+            throw new BusinessException('account_recovery_required', [
+                'ar' => 'يوجد حساب غير موثق بهذا البريد. أرسلنا رسالة لإعادة تعيين كلمة المرور إلى بريدك. أعد تعيينها ثم سجّل الدخول بجوجل مرة أخرى',
+                'en' => 'An unverified account already uses this email. We sent a password reset email to it. Reset your password, then sign in with Google again.',
+            ], 409);
+        }
+        $customer->update(['google_sub' => $sub]);
+
+        return $customer;
+    }
     public function forgot(string $email): void
     {
         Password::broker('customers')->sendResetLink(['email' => $email]);
@@ -96,7 +127,10 @@ final class AuthService
         $status = Password::broker('customers')->reset(
             ['email' => $email, 'token' => $token, 'password' => $password, 'password_confirmation' => $password],
             function (Customer $customer, string $password) {
-                $customer->forceFill(['password' => $password])->save();
+                $customer->forceFill([
+                    'password' => $password,
+                    'email_verified_at' => $customer->email_verified_at ?? now(),
+                ])->save();
                 $customer->tokens()->delete();
             }
         );
@@ -105,6 +139,39 @@ final class AuthService
                 'ar' => 'تعذر إعادة تعيين كلمة المرور',
                 'en' => 'Password could not be reset',
             ], 422, 'token');
+        }
+    }
+
+    public function verifyEmail(int $id, string $hash): array
+    {
+        $customer = Customer::query()->find($id);
+        if ($customer === null || $customer->email === null || ! hash_equals(sha1($customer->email), $hash)) {
+            throw new BusinessException('validation_error', [
+                'ar' => 'رابط التوثيق غير صالح',
+                'en' => 'Verification link is invalid',
+            ], 422, 'hash');
+        }
+        if ($customer->hasVerifiedEmail()) {
+            return ['status' => 'already_verified'];
+        }
+        $customer->markEmailAsVerified();
+
+        return ['status' => 'verified'];
+    }
+
+    public function resendVerification(Customer $customer): void
+    {
+        if ($customer->email === null || $customer->hasVerifiedEmail()) {
+            return;
+        }
+        $customer->sendEmailVerificationNotification();
+    }
+    public function sendVerification(Customer $customer): void
+    {
+        try {
+            $customer->sendEmailVerificationNotification();
+        } catch (\Throwable $exception) {
+            report($exception);
         }
     }
 
@@ -140,6 +207,7 @@ final class AuthService
             'name' => $customer->name,
             'email' => $customer->email,
             'mobile' => $customer->mobile,
+            'email_verified' => $customer->email_verified_at !== null,
         ];
     }
 

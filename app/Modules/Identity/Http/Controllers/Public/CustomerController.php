@@ -34,7 +34,14 @@ class CustomerController extends Controller
                 'en' => 'Email or mobile is required',
             ], 422, 'email');
         }
+        $emailChanged = $customer->isDirty('email');
+        if ($emailChanged) {
+            $customer->email_verified_at = null;
+        }
         $customer->save();
+        if ($emailChanged && $customer->email !== null) {
+            $auth->sendVerification($customer);
+        }
 
         return ApiResponse::ok($auth->customerCard($customer));
     }
