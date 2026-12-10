@@ -22,8 +22,8 @@ class CustomerController extends Controller
     {
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:150'],
-            'email' => ['sometimes', 'nullable', 'email', 'unique:customers,email,'.$request->user()->id],
-            'mobile' => ['sometimes', 'nullable', 'string', 'unique:customers,mobile,'.$request->user()->id],
+            'email' => ['sometimes', 'nullable', 'email', 'unique:customers,email,'.$request->user()?->id],
+            'mobile' => ['sometimes', 'nullable', 'string', 'unique:customers,mobile,'.$request->user()?->id],
             'password' => ['sometimes', 'string', 'min:8'],
         ]);
         $customer = $request->user();
