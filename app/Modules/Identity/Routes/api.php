@@ -14,7 +14,7 @@ Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmai
     ->middleware(['signed', 'throttle:6,1'])
     ->name('customer.verification.verify');
 Route::post('/auth/forgot-password', [AuthController::class, 'forgot']);
-Route::post('/auth/reset-password', [AuthController::class, 'reset']);
+Route::post('/auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:auth');
 
 Route::middleware(['auth:customer', 'ability:customer'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);

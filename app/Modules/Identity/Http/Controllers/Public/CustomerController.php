@@ -10,6 +10,7 @@ use App\Shared\Http\BusinessException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
@@ -37,8 +38,15 @@ class CustomerController extends Controller
         $emailChanged = $customer->isDirty('email');
         if ($emailChanged) {
             $customer->email_verified_at = null;
+            $customer->google_sub = null;
+            $customer->password = Str::random(40);
         }
-        $customer->save();
+        DB::transaction(function () use ($customer, $emailChanged) {
+            $customer->save();
+            if ($emailChanged) {
+                $customer->tokens()->delete();
+            }
+        });
         if ($emailChanged && $customer->email !== null) {
             $auth->sendVerification($customer);
         }

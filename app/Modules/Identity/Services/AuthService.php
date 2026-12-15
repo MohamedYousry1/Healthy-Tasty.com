@@ -6,6 +6,7 @@ use App\Modules\Cart\Services\CartService;
 use App\Modules\Identity\Models\Admin;
 use App\Modules\Identity\Models\Customer;
 use App\Shared\Http\BusinessException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -92,11 +93,11 @@ final class AuthService
     }
 
     /**
-     * Decide whether a Google identity may attach to an account found by email.
-     * Google has already proven the caller controls this email, so the only question
-     * is whether the existing account can be trusted to belong to that same person.
+     * Attach a Google identity to an account found by email.
+     * The token already proved the caller controls this email.
+     * An unverified account is claimed now: its password is replaced and its sessions are revoked.
+     * A verified account keeps its password and sessions.
      */
-
     private function linkGoogle(Customer $customer, string $sub): Customer
     {
         if ($customer->google_sub !== null) {
@@ -105,18 +106,23 @@ final class AuthService
                 'en' => 'This email is linked to a different Google account',
             ], 409);
         }
-        // reset() marks the email verified and revokes tokens, and the next Google sign-in links.
         if ($customer->email_verified_at === null) {
-            Password::broker('customers')->sendResetLink(['email' => $customer->email]);
-            throw new BusinessException('account_recovery_required', [
-                'ar' => 'يوجد حساب غير موثق بهذا البريد. أرسلنا رسالة لإعادة تعيين كلمة المرور إلى بريدك. أعد تعيينها ثم سجّل الدخول بجوجل مرة أخرى',
-                'en' => 'An unverified account already uses this email. We sent a password reset email to it. Reset your password, then sign in with Google again.',
-            ], 409);
+            return DB::transaction(function () use ($customer, $sub) {
+                $customer->forceFill([
+                    'google_sub' => $sub,
+                    'email_verified_at' => now(),
+                    'password' => Str::random(40),
+                ])->save();
+                $customer->tokens()->delete();
+
+                return $customer;
+            });
         }
         $customer->update(['google_sub' => $sub]);
 
         return $customer;
     }
+
     public function forgot(string $email): void
     {
         Password::broker('customers')->sendResetLink(['email' => $email]);

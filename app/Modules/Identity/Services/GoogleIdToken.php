@@ -5,7 +5,7 @@ namespace App\Modules\Identity\Services;
 use App\Shared\Http\BusinessException;
 use Google\Auth\AccessToken;
 
-final class GoogleIdToken
+class GoogleIdToken
 {
     public function verify(string $idToken): array
     {
