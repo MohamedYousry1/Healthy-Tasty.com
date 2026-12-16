@@ -18,13 +18,14 @@
 
 - [x] الشريحة 1: `laravel/framework ^13.0`, `laravel/sanctum`, `spatie/laravel-permission`, `google/auth`.
 - [x] الشريحة 3: `maatwebsite/excel`, `barryvdh/laravel-dompdf`.
-- [ ] تطوير: `pestphp/pest`, `pest-plugin-laravel`, `laravel/pint`.
+- [x] تطوير: `laravel/pint` في `require-dev`.
+- [ ] تطوير: `pestphp/pest` و `pest-plugin-laravel`. غير مثبتين. الاختبارات الحالية PHPUnit.
 - [x] بلا `predis`، وبلا جدول `cache`، وبلا Sanctum cookies، وبلا Scout، وبلا باكدج وحدات، وبلا وسيط Paymob. عميل HTTP المدمج يستدعي Paymob. الطابور `database`.
 
 ## 3. الوحدات
 
 - [x] `app/Modules` للوحدات: Identity, Catalog, Inventory, Shipping, Cart, Marketing, Orders, Payments, Content, Reporting.
-- [ ] داخل كل وحدة: Actions, Models, Http/Controllers/Public, Http/Controllers/Admin, Http/Requests, Http/Resources, Routes/api.php, Database/Migrations, Providers, Services/{Module}Gateway.php.
+- [ ] داخل كل وحدة: Actions, Models, Http/Controllers/Public, Http/Controllers/Admin, Http/Requests, Http/Resources, Routes/api.php, Database/Migrations, Providers, Services/{Module}Gateway.php. الموجود: مسارات ونماذج وخدمات. Actions في Orders و Payments. لا مجلد `Http/Requests` ولا `Http/Resources` ولا `Providers` لكل وحدة. Identity و Cart و Content بلا بوابة باسم الوحدة.
 - [x] `routes/api.php` يحمّل مسارات الوحدات تحت `/api/v1`.
 - [x] النماذج والـ Actions ليست واجهة عامة. النداء عبر الحدود يقتصر على بوابات قسم 4.1 أثناء معاملة الطلب.
 - [x] التقارير تقرأ عبر استعلاماتها ولا تكتب في جداول التشغيل.
@@ -68,8 +69,8 @@
 
 ## 7. الاختبار
 
-- [ ] Pest على حاوية `app`، وقاعدة `healthy_testy_test` على نفس خادم MySQL.
-- [ ] كل بند قبول في ملفات `docs/planning/phases/` له اختبار ميزة.
+- [ ] Pest على حاوية `app`، وقاعدة `healthy_testy_test` على نفس خادم MySQL. البند ما زال مفتوحًا لأن Pest غير مثبت.
+- [x] قبول الشرائح 1 و 2 و 3، وسلوك Google وتوثيق البريد، مغطى بـ PHPUnit في `tests/Feature/Phase1AcceptanceTest.php` و `Phase2AcceptanceTest.php` و `Phase3AcceptanceTest.php` و `GoogleSignInTest.php`، مع `AllEndpointsSmokeTest.php`.
 - [x] اختبار HMAC يستخدم المثال الرسمي من وثائق Paymob لقيمة معروفة، ثم حالة توقيع خاطئ.
 
 العقد الذي يستهلكه العميل والأدمن: `docs/api/`.

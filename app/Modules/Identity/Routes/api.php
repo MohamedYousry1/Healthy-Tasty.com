@@ -13,7 +13,7 @@ Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmai
     ->whereNumber('id')
     ->middleware(['signed', 'throttle:6,1'])
     ->name('customer.verification.verify');
-Route::post('/auth/forgot-password', [AuthController::class, 'forgot']);
+Route::post('/auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:auth');
 Route::post('/auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:auth');
 
 Route::middleware(['auth:customer', 'ability:customer'])->group(function () {

@@ -154,7 +154,7 @@ class Phase1AcceptanceTest extends TestCase
         $this->flushHeaders();
         $registered = $this->postJson('/api/v1/auth/register', [
             'name' => 'Nada',
-            'email' => 'nada@example.com',
+            'email' => 'nada@gmail.com',
             'password' => 'password1',
         ])->assertCreated();
         $customerToken = $registered->json('data.token');
@@ -165,7 +165,7 @@ class Phase1AcceptanceTest extends TestCase
             ->postJson('/api/v1/cart/items', ['product_variant_id' => $variant, 'qty' => 2])
             ->assertCreated();
         $this->withToken($customerToken)->withHeaders(['X-Cart-Token' => $guest])
-            ->postJson('/api/v1/auth/login', ['email' => 'nada@example.com', 'password' => 'password1'])
+            ->postJson('/api/v1/auth/login', ['email' => 'nada@gmail.com', 'password' => 'password1'])
             ->assertOk();
         $this->withHeaders(['X-Cart-Token' => $guest])->getJson('/api/v1/cart')
             ->assertOk()->assertJsonPath('data.items.0.qty', 2);
@@ -182,7 +182,7 @@ class Phase1AcceptanceTest extends TestCase
         [$variant] = $this->sellableVariant(sku: 'MERGE');
         $registered = $this->postJson('/api/v1/auth/register', [
             'name' => 'Hana',
-            'email' => 'hana@example.com',
+            'email' => 'hana@gmail.com',
             'password' => 'password1',
         ])->assertCreated();
         $customerToken = $registered->json('data.token');
@@ -195,7 +195,7 @@ class Phase1AcceptanceTest extends TestCase
             ->postJson('/api/v1/cart/items', ['product_variant_id' => $variant, 'qty' => 2])
             ->assertCreated();
         $this->withToken($customerToken)->withHeaders(['X-Cart-Token' => $guest])
-            ->postJson('/api/v1/auth/login', ['email' => 'hana@example.com', 'password' => 'password1'])
+            ->postJson('/api/v1/auth/login', ['email' => 'hana@gmail.com', 'password' => 'password1'])
             ->assertOk();
 
         $this->assertSame(3, (int) \App\Modules\Cart\Models\CartItem::query()->where('product_variant_id', $variant)->sum('qty'));
@@ -434,22 +434,22 @@ class Phase1AcceptanceTest extends TestCase
         Notification::fake();
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Mai',
-            'email' => 'mai@example.com',
+            'email' => 'mai@gmail.com',
             'password' => 'password1',
         ])->assertCreated();
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'mai@example.com'])->assertOk();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'mai@gmail.com'])->assertOk();
         $token = null;
-        Notification::assertSentTo(Customer::query()->where('email', 'mai@example.com')->first(), CustomerResetPassword::class, function ($notification) use (&$token) {
+        Notification::assertSentTo(Customer::query()->where('email', 'mai@gmail.com')->first(), CustomerResetPassword::class, function ($notification) use (&$token) {
             $token = $notification->token;
 
             return $token !== '';
         });
         $this->postJson('/api/v1/auth/reset-password', [
-            'email' => 'mai@example.com',
+            'email' => 'mai@gmail.com',
             'token' => $token,
             'password' => 'password2',
         ])->assertOk();
-        $this->postJson('/api/v1/auth/login', ['email' => 'mai@example.com', 'password' => 'password2'])->assertOk();
+        $this->postJson('/api/v1/auth/login', ['email' => 'mai@gmail.com', 'password' => 'password2'])->assertOk();
     }
 
     private function adminToken(): string

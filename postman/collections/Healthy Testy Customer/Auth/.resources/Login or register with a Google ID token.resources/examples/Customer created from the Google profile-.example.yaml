@@ -17,8 +17,8 @@ request:
         "id_token": "string"
       }
 response:
-  statusCode: 201
-  statusText: Created
+  statusCode: 200
+  statusText: OK
   headers:
     Content-Type: application/json
   body:
@@ -31,7 +31,8 @@ response:
             "id": 2354,
             "name": "string",
             "email": "630IEKO4RhRS@ajgvgVAUjWFfHzPfqIVdHfXGdNFt.zwm",
-            "mobile": "string"
+            "mobile": "string",
+            "email_verified": true
           }
         },
         "meta": {},

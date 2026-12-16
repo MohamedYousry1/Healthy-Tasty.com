@@ -1,6 +1,8 @@
 $kind: http-request
 description: |
   One of `email` or `mobile` is enough. A row with neither is rejected.
+  An email, when sent, must be a Gmail address. `password_confirmation` is not read.
+  When an email is stored, a verification message is sent. A mail failure does not roll back the account.
   Rate limit 5 requests per minute per IP.
   If `X-Cart-Token` is present, the visitor cart merges into the account.
 url: "{{baseUrl}}/auth/register"
@@ -19,10 +21,9 @@ body:
   content: |-
     {
       "name": "Soha",
-      "email": "soha@example.com",
+      "email": "soha@gmail.com",
       "mobile": "01000000000",
-      "password": "secret12",
-      "password_confirmation": "secret12"
+      "password": "secret12"
     }
 settings: {}
 examples: ./.resources/Register with email or mobile.resources/examples

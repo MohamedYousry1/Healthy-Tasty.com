@@ -25,6 +25,7 @@ final class AuthService
                 'en' => 'Email or mobile is required',
             ], 422, 'email');
         }
+        $this->assertGmail($email);
         $this->assertMobile($mobile);
         $customer = Customer::query()->create([
             'name' => $input['name'],
@@ -50,6 +51,8 @@ final class AuthService
                 'en' => 'Email or mobile is required',
             ], 422, 'email');
         }
+        $this->assertGmail($email);
+        $this->assertMobile($mobile);
         $customer = Customer::query()
             ->when($email, fn($q) => $q->where('email', $email))
             ->when($mobile, fn($q) => $q->where('mobile', $mobile))
@@ -71,10 +74,12 @@ final class AuthService
         $sub = (string) $payload['sub'];
         $email = $this->blank($payload['email'] ?? null);
         $customer = Customer::query()->where('google_sub', $sub)->first();
-        if ($customer === null && $email !== null) {
+        if ($customer !== null) {
+            $this->refreshGoogleAccount($customer, $email);
+        } elseif ($email !== null) {
             $existingEmail = Customer::query()->where('email', $email)->first();
             if ($existingEmail !== null) {
-                $customer = $this->linkGoogle($existingEmail, $sub);
+                $customer = $this->linkGoogle($existingEmail, $sub, $email);
             }
         }
         if ($customer === null) {
@@ -98,29 +103,90 @@ final class AuthService
      * An unverified account is claimed now: its password is replaced and its sessions are revoked.
      * A verified account keeps its password and sessions.
      */
-    private function linkGoogle(Customer $customer, string $sub): Customer
+
+    private function linkGoogle(Customer $customer, string $sub, string $expectedEmail): Customer
     {
-        if ($customer->google_sub !== null) {
-            throw new BusinessException('conflict', [
-                'ar' => 'هذا البريد مرتبط بحساب جوجل آخر',
-                'en' => 'This email is linked to a different Google account',
-            ], 409);
-        }
-        if ($customer->email_verified_at === null) {
-            return DB::transaction(function () use ($customer, $sub) {
+        return DB::transaction(function () use (
+            $customer,
+            $sub,
+            $expectedEmail
+        ) {
+            $customer = Customer::query()
+                ->lockForUpdate()
+                ->findOrFail($customer->id);
+
+            if ($customer->email !== $expectedEmail) {
+                throw new BusinessException('conflict', [
+                    'ar' => 'بيانات الحساب تغيرت، يرجى تسجيل الدخول مره اخرى',
+                    'en' => 'Account details changed, please try again',
+                ], 409);
+            }
+
+            // Re-check after acquiring the lock.
+            if ($customer->google_sub !== null) {
+                if ($customer->google_sub === $sub) {
+                    return $customer;
+                }
+
+                throw new BusinessException('conflict', [
+                    'ar' => 'هذا البريد مرتبط بحساب جوجل آخر',
+                    'en' => 'This email is linked to a different Google account',
+                ], 409);
+            }
+
+            if ($customer->email_verified_at === null) {
                 $customer->forceFill([
                     'google_sub' => $sub,
                     'email_verified_at' => now(),
                     'password' => Str::random(40),
                 ])->save();
+
                 $customer->tokens()->delete();
 
                 return $customer;
-            });
-        }
-        $customer->update(['google_sub' => $sub]);
+            }
 
-        return $customer;
+            $customer->update([
+                'google_sub' => $sub,
+            ]);
+
+            return $customer;
+        });
+    }
+
+
+    /**
+     * A returning Google account keeps its stored email.
+     * An empty email is filled from the token when no other account already uses it.
+     * A missing verification timestamp is recorded because the token already proved the email.
+     */
+    private function refreshGoogleAccount(Customer $customer, ?string $email): void
+    {
+        $updates = [];
+        $storedEmail = $this->blank($customer->email);
+
+        if ($storedEmail === null && $email !== null) {
+            $taken = Customer::query()
+                ->where('email', $email)
+                ->whereKeyNot($customer->id)
+                ->exists();
+
+            if (! $taken) {
+                $updates['email'] = $email;
+                $updates['email_verified_at'] = now();
+            }
+        } elseif (
+            $storedEmail !== null &&
+            $email !== null &&
+            strcasecmp($storedEmail, $email) === 0 &&
+            $customer->email_verified_at === null
+        ) {
+            $updates['email_verified_at'] = now();
+        }
+
+        if ($updates !== []) {
+            $customer->update($updates);
+        }
     }
 
     public function forgot(string $email): void
@@ -225,6 +291,16 @@ final class AuthService
         }
 
         return (string) $value;
+    }
+
+    private function assertGmail(?string $email): void
+    {
+        if ($email !== null && ! preg_match('/^[^@\s]+@gmail\.com$/i', $email)) {
+            throw new BusinessException('validation_error', [
+                'ar' => 'البريد يجب أن يكون على Gmail',
+                'en' => 'Email must be a Gmail address',
+            ], 422, 'email');
+        }
     }
 
     private function assertMobile(?string $mobile): void

@@ -1,0 +1,24 @@
+$kind: http-example
+name: Accepted. The response does not reveal whether a message was sent.
+request:
+  url: "{{baseUrl}}/auth/email/resend"
+  method: POST
+  headers:
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "status": "ok"
+        },
+        "meta": {},
+        "errors": []
+      }
+order: 1000

@@ -36,6 +36,12 @@ class CustomerController extends Controller
             ], 422, 'email');
         }
         $emailChanged = $customer->isDirty('email');
+        if ($emailChanged && array_key_exists('password', $data)) {
+            throw new BusinessException('validation_error', [
+                'ar' => 'غيّر البريد أو كلمة المرور في طلب منفصل',
+                'en' => 'Email and password must be changed in separate requests',
+            ], 422, 'password');
+        }
         if ($emailChanged) {
             $customer->email_verified_at = null;
             $customer->google_sub = null;

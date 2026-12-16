@@ -1,7 +1,10 @@
 $kind: http-request
 description: |
-  Verified with `google/auth` against audience `GOOGLE_CLIENT_ID` and issuer `accounts.google.com` or `https://accounts.google.com`.
-  Match `google_sub`, then email. A new account may omit mobile because email is present.
+  `google/auth` checks the token against audience `GOOGLE_CLIENT_ID`.
+  The payload must include a non-empty email and `email_verified: true`. Gmail is not required.
+  Match `google_sub`, then email, otherwise create an account with no mobile.
+  An unverified password account is claimed and its sessions are revoked. A verified account keeps its password and sessions.
+  An email linked to a different Google account returns 409. Success is always HTTP 200, including account creation.
   Optional cart header merges the visitor cart.
 url: "{{baseUrl}}/auth/google"
 method: POST
