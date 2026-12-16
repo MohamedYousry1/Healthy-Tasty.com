@@ -19,7 +19,7 @@
 - [x] الشريحة 1: `laravel/framework ^13.0`, `laravel/sanctum`, `spatie/laravel-permission`, `google/auth`.
 - [x] الشريحة 3: `maatwebsite/excel`, `barryvdh/laravel-dompdf`.
 - [x] تطوير: `laravel/pint` في `require-dev`.
-- [ ] تطوير: `pestphp/pest` و `pest-plugin-laravel`. غير مثبتين. الاختبارات الحالية PHPUnit.
+- [x] تطوير: `pestphp/pest` و `pest-plugin-laravel`. الاختبارات الحالية كلاسات PHPUnit وتُشغَّل عبر Pest.
 - [x] بلا `predis`، وبلا جدول `cache`، وبلا Sanctum cookies، وبلا Scout، وبلا باكدج وحدات، وبلا وسيط Paymob. عميل HTTP المدمج يستدعي Paymob. الطابور `database`.
 
 ## 3. الوحدات
@@ -69,7 +69,7 @@
 
 ## 7. الاختبار
 
-- [ ] Pest على حاوية `app`، وقاعدة `healthy_testy_test` على نفس خادم MySQL. البند ما زال مفتوحًا لأن Pest غير مثبت.
+- [x] Pest على حاوية `app`، وقاعدة `healthy_testy_test` على نفس خادم MySQL.
 - [x] قبول الشرائح 1 و 2 و 3، وسلوك Google وتوثيق البريد، مغطى بـ PHPUnit في `tests/Feature/Phase1AcceptanceTest.php` و `Phase2AcceptanceTest.php` و `Phase3AcceptanceTest.php` و `GoogleSignInTest.php`، مع `AllEndpointsSmokeTest.php`.
 - [x] اختبار HMAC يستخدم المثال الرسمي من وثائق Paymob لقيمة معروفة، ثم حالة توقيع خاطئ.
 
