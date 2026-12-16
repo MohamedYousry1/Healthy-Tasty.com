@@ -60,6 +60,18 @@ class AuthController extends Controller
         return ApiResponse::ok(['status' => 'ok']);
     }
 
+    public function verifyEmail(AuthService $auth, int $id, string $hash): JsonResponse
+    {
+        return ApiResponse::ok($auth->verifyEmail($id, $hash));
+    }
+
+    public function resendVerification(Request $request, AuthService $auth): JsonResponse
+    {
+        $auth->resendVerification($request->user());
+
+        return ApiResponse::ok(['status' => 'ok']);
+    }
+    
     public function logout(Request $request): JsonResponse
     {
         $request->user()?->currentAccessToken()?->delete();

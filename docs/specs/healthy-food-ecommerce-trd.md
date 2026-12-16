@@ -344,7 +344,9 @@ erDiagram
 | `google_sub` | varchar(255) nullable | unique |
 | `email_verified_at` | timestamp nullable | |
 
-التطبيق يرفض سجلًا بلا بريد وبلا موبايل.
+التطبيق يرفض سجلًا بلا بريد وبلا موبايل. بطاقة العميل ترجع `email_verified` من هذا العمود. غياب التوثيق لا يقفل الدخول ولا السلة ولا الطلب.
+
+التسجيل والدخول بالبريد يقبلان عنوان `@gmail.com` فقط. Google وتعديل الملف لا يفرضان ذلك. التسجيل ببريد يرسل رابط توثيق موقّعًا لستين دقيقة على `GET /api/v1/auth/email/verify/{id}/{hash}`. إعادة الإرسال `POST /api/v1/auth/email/resend` بقدرة `customer`. تغيير البريد يمسح `email_verified_at` و `google_sub`، ويستبدل كلمة المرور، ويلغي الرموز، ثم يرسل الرابط من جديد. إعادة تعيين كلمة المرور تضبط `email_verified_at` إن كان فارغًا وتلغي الرموز.
 
 `customer_addresses`: `customer_id`, `label` nullable, `governorate_id`, `area_id` nullable, `line`, `building` nullable, `floor` nullable, `apartment` nullable, `notes` nullable, `is_default` boolean. عنوان افتراضي واحد لكل عميل، ويُلغى السابق داخل المعاملة.
 
@@ -682,7 +684,9 @@ catalog:products:v42:q=:category=:brand=:tags=:exclude=:min=:max=:sort=cheapest:
 | POST | `/api/v1/auth/login` | | |
 | POST | `/api/v1/auth/google` | | |
 | POST | `/api/v1/auth/forgot-password` | | |
-| POST | `/api/v1/auth/reset-password` | | |
+| POST | `/api/v1/auth/reset-password` | | `email` و `token` و `password`. بلا `password_confirmation` من العميل |
+| GET | `/api/v1/auth/email/verify/{id}/{hash}` | رابط موقّع | 60 دقيقة. بلا رمز دخول |
+| POST | `/api/v1/auth/email/resend` | customer | صامت إن غاب البريد أو كان موثّقًا |
 | POST | `/api/v1/auth/logout` | customer | يلغي الرمز الحالي |
 | GET | `/api/v1/customer/me` | customer | |
 | PATCH | `/api/v1/customer/me` | customer | |
@@ -749,10 +753,10 @@ catalog:products:v42:q=:category=:brand=:tags=:exclude=:min=:max=:sort=cheapest:
 تسجيل عميل. أحد الحقلين `email` أو `mobile` يكفي:
 
 ```json
-{ "name": "Soha", "email": "soha@example.com", "mobile": "01000000000", "password": "secret12", "password_confirmation": "secret12" }
+{ "name": "Soha", "email": "soha@gmail.com", "mobile": "01000000000", "password": "secret12" }
 ```
 
-الرد `201` ومعه `data.token` و `data.customer`. إن وُجدت ترويسة سلة تُدمج السلة في الحساب وتُحذف سلة الحساب القديمة إن كانت فارغة، أو تُجمع الكميات لنفس المتغير.
+البريد إن وُجد يجب أن يكون `@gmail.com`. الرد `201` ومعه `data.token` و `data.customer` و `email_verified: false` حتى يُفتح الرابط. إن وُجدت ترويسة سلة تُدمج السلة في الحساب وتُحذف سلة الحساب القديمة إن كانت فارغة، أو تُجمع الكميات لنفس المتغير.
 
 Google:
 
@@ -760,7 +764,7 @@ Google:
 { "id_token": "eyJ..." }
 ```
 
-`google/auth` يتحقق من التوقيع والجمهور `GOOGLE_CLIENT_ID` والمُصدر `accounts.google.com` أو `https://accounts.google.com`. الربط بـ `google_sub` ثم بالبريد. حساب جديد بلا موبايل مسموح لأن البريد موجود.
+`google/auth` يتحقق من التوقيع والجمهور `GOOGLE_CLIENT_ID`. الرمز يجب أن يحمل بريدًا و `email_verified: true`. الربط بـ `google_sub` ثم بالبريد، وإلا يُنشأ حساب بلا موبايل. النجاح `200` في الحالين. حساب كلمة مرور غير موثّق يُستولى عليه وتُلغى جلساته. حساب موثّق يحتفظ بكلمة المرور والجلسات. بريد مربوط بـ `google_sub` آخر يرجع `409`. حساب Google العائد لا يستبدل بريدًا مختلفًا مخزّنًا.
 
 طلب ضيف COD:
 
@@ -1204,6 +1208,6 @@ Pest على حاوية `app`، وقاعدة اختبار منفصلة `healthy_t
 
 **الشريحة 2.** الكوبون على طلب مؤكد، ثم الفلاش سيل مع التحديث الذري وكاش `marketing:flash-today`، ثم البانر، ثم تقريري الكوبون والعرض.
 
-**الشريحة 3.** الصفحات و FAQ وبيانات التواصل مع مفاتيح `content:*`، ثم تنبيهات الصلاحية والجرد، ثم overview والتقارير والتصدير، ثم استيراد المنتجات مع رفع `catalog:version`.
+**الشريحة 3.** الصفحات و FAQ وبيانات التواصل مع مفاتيح `content:`*، ثم تنبيهات الصلاحية والجرد، ثم overview والتقارير والتصدير، ثم استيراد المنتجات مع رفع `catalog:version`.
 
 كل شريحة تُدمج بعد اخضرار اختبارات قسم 14 الخاصة بها.

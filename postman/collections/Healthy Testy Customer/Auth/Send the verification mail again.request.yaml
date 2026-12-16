@@ -1,0 +1,15 @@
+$kind: http-request
+description: |
+  Customer bearer required. Rate limit 6 requests per minute.
+  If the account has no email, or the email is already verified, the response is still 200 and no mail is sent.
+url: "{{baseUrl}}/auth/email/resend"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Send the verification mail again.resources/examples
+order: 3400

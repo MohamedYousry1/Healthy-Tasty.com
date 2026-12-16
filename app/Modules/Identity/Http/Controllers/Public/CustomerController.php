@@ -10,6 +10,7 @@ use App\Shared\Http\BusinessException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
@@ -22,8 +23,8 @@ class CustomerController extends Controller
     {
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:150'],
-            'email' => ['sometimes', 'nullable', 'email', 'unique:customers,email,'.$request->user()->id],
-            'mobile' => ['sometimes', 'nullable', 'string', 'unique:customers,mobile,'.$request->user()->id],
+            'email' => ['sometimes', 'nullable', 'email', 'unique:customers,email,'.$request->user()?->id],
+            'mobile' => ['sometimes', 'nullable', 'string', 'unique:customers,mobile,'.$request->user()?->id],
             'password' => ['sometimes', 'string', 'min:8'],
         ]);
         $customer = $request->user();
@@ -34,7 +35,27 @@ class CustomerController extends Controller
                 'en' => 'Email or mobile is required',
             ], 422, 'email');
         }
-        $customer->save();
+        $emailChanged = $customer->isDirty('email');
+        if ($emailChanged && array_key_exists('password', $data)) {
+            throw new BusinessException('validation_error', [
+                'ar' => 'غيّر البريد أو كلمة المرور في طلب منفصل',
+                'en' => 'Email and password must be changed in separate requests',
+            ], 422, 'password');
+        }
+        if ($emailChanged) {
+            $customer->email_verified_at = null;
+            $customer->google_sub = null;
+            $customer->password = Str::random(40);
+        }
+        DB::transaction(function () use ($customer, $emailChanged) {
+            $customer->save();
+            if ($emailChanged) {
+                $customer->tokens()->delete();
+            }
+        });
+        if ($emailChanged && $customer->email !== null) {
+            $auth->sendVerification($customer);
+        }
 
         return ApiResponse::ok($auth->customerCard($customer));
     }

@@ -1,7 +1,9 @@
 $kind: http-request
 description: |
-  The TRD lists the route without a sample body. Writable columns are `name`, `email`, and `mobile`.
-  `password` plus `password_confirmation` changes the password when both are sent.
+  Writable fields are `name`, `email`, `mobile`, and `password`. `password_confirmation` is not read.
+  Email is not restricted to Gmail. Email and password cannot change in the same request.
+  Changing the email clears verification and `google_sub`, replaces the password, revokes every token, and sends a verification mail.
+  The response is still 200. The caller must sign in again.
   The row must still have an email or a mobile after the patch.
 url: "{{baseUrl}}/customer/me"
 method: PATCH
@@ -15,8 +17,7 @@ body:
       "name": "string",
       "email": "AmpDxacJhweC@uSRbFWlipiwCyR.fa",
       "mobile": "01097147390",
-      "password": "stringstring",
-      "password_confirmation": "string"
+      "password": "stringstring"
     }
 auth:
   type: bearer

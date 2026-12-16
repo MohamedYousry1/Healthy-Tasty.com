@@ -12,6 +12,9 @@ info:
     Each operation has `x-slice` 1, 2, or 3 matching the delivery slice.
     Slice 2 adds `coupon_code` and replaces product `flash: null`.
     Slice 3 adds pages, FAQs, and contact. Earlier slices keep working.
+    Customer email verification is part of slice 1: `email_verified` on the customer card,
+    `GET /auth/email/verify/{id}/{hash}`, and `POST /auth/email/resend`.
+    An unverified email does not block login, cart, or checkout.
 
     Design notes where the TRD names a route without a sample body are marked
     on that operation. They are not extra business rules.
@@ -575,6 +578,9 @@ paths:
       summary: Register with email or mobile
       description: |
         One of `email` or `mobile` is enough. A row with neither is rejected.
+        An email, when sent, must be a Gmail address (`@gmail.com`, case-insensitive). Mobile-only registration is allowed.
+        `password_confirmation` is not read. `password` minimum length is 8.
+        When an email is stored, a verification message is sent. A mail failure is logged and the account is still created.
         Rate limit 5 requests per minute per IP.
         If `X-Cart-Token` is present, the visitor cart merges into the account.
       x-slice: 1
@@ -588,10 +594,9 @@ paths:
               $ref: "#/components/schemas/RegisterRequest"
             example:
               name: Soha
-              email: soha@example.com
+              email: soha@gmail.com
               mobile: "01000000000"
               password: secret12
-              password_confirmation: secret12
       responses:
         "201":
           description: Customer token. Ability `customer`.
@@ -608,7 +613,9 @@ paths:
       tags: [Auth]
       operationId: login
       summary: Login with email or mobile
-      description: Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+      description: |
+        Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+        An email, when sent, must be a Gmail address (`@gmail.com`, case-insensitive). Mobile login is not restricted to Gmail.
       x-slice: 1
       parameters:
         - $ref: "#/components/parameters/cartTokenOptional"
@@ -637,8 +644,14 @@ paths:
       operationId: loginWithGoogle
       summary: Login or register with a Google ID token
       description: |
-        Verified with `google/auth` against audience `GOOGLE_CLIENT_ID` and issuer `accounts.google.com` or `https://accounts.google.com`.
-        Match `google_sub`, then email. A new account may omit mobile because email is present.
+        `google/auth` (`AccessToken::verify`) checks the token against audience `GOOGLE_CLIENT_ID`.
+        The payload must include a non-empty `email` and `email_verified: true`. Gmail is not required on this route.
+        Lookup order: existing `google_sub`, then the same email, otherwise a new account with no mobile and a random password.
+        A returning `google_sub` keeps its stored email. An empty stored email is filled from the token when no other customer uses it, and that email is marked verified. The same stored email is marked verified if it was not. A different stored email is left unchanged and stays unverified.
+        Linking an unverified password account claims it: the password is replaced, existing tokens are revoked, `google_sub` is set, and the email is marked verified.
+        Linking a verified account keeps the password and the sessions, and only sets `google_sub`.
+        An email already linked to a different `google_sub` returns 409 `conflict`.
+        Success is always HTTP 200, including when the account is created.
         Optional cart header merges the visitor cart.
       x-slice: 1
       parameters:
@@ -655,19 +668,15 @@ paths:
                   type: string
       responses:
         "200":
-          description: Existing customer.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuthEnvelope"
-        "201":
-          description: Customer created from the Google profile.
+          description: Customer token. Returned for an existing account and for an account created from the Google profile.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthEnvelope"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Unprocessable"
   /auth/forgot-password:
@@ -705,8 +714,8 @@ paths:
       operationId: resetPassword
       summary: Set a new password from the email token
       description: |
-        The TRD names the route and the email reset tables, not the JSON fields.
-        This contract uses the reset `token` from the email, plus `email`, `password`, and `password_confirmation`.
+        Body is `email`, the reset `token`, and `password` (minimum 8). `password_confirmation` is not required from the client.
+        On success, `email_verified_at` is set when it was empty, and every customer token is revoked.
       x-slice: 1
       requestBody:
         required: true
@@ -714,7 +723,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [token, email, password, password_confirmation]
+              required: [token, email, password]
               properties:
                 token:
                   type: string
@@ -724,8 +733,6 @@ paths:
                 password:
                   type: string
                   minLength: 8
-                password_confirmation:
-                  type: string
       responses:
         "200":
           description: Password updated.
@@ -752,6 +759,91 @@ paths:
                 $ref: "#/components/schemas/MessageEnvelope"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /auth/email/verify/{id}/{hash}:
+    get:
+      tags: [Auth]
+      operationId: verifyEmail
+      summary: Confirm an email from the signed link
+      description: |
+        The link in the verification mail is this route. It is a temporary signed URL, valid for 60 minutes.
+        `hash` is the SHA-1 of the current email. No bearer token.
+        A valid link sets `email_verified_at`. Opening it again returns `already_verified` and does not change the row.
+        An unknown id or a hash that does not match the current email is 422 `validation_error` on `hash`, not 404.
+        A missing, expired, or invalid signature is 403 `forbidden`.
+        Rate limit 6 requests per minute.
+        An unverified email does not block login, cart, or checkout.
+      x-slice: 1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: expires
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: signature
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Email verified, or it was already verified.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+              examples:
+                verified:
+                  value:
+                    data:
+                      status: verified
+                    meta: {}
+                    errors: []
+                alreadyVerified:
+                  value:
+                    data:
+                      status: already_verified
+                    meta: {}
+                    errors: []
+        "403":
+          description: Missing, expired, or invalid signature. Code `forbidden`.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /auth/email/resend:
+    post:
+      tags: [Auth]
+      operationId: resendVerification
+      summary: Send the verification mail again
+      description: |
+        Customer bearer required. Rate limit 6 requests per minute.
+        If the account has no email, or the email is already verified, the response is still 200 and no mail is sent.
+        Otherwise a new signed link is mailed. A mail transport error is not converted into a business-rule code.
+      x-slice: 1
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: Accepted. Does not reveal whether a message was sent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /customer/me:
     get:
       tags: [Customer]
@@ -774,8 +866,11 @@ paths:
       operationId: updateMe
       summary: Update the current customer
       description: |
-        The TRD lists the route without a sample body. Writable columns are `name`, `email`, and `mobile`.
-        `password` plus `password_confirmation` changes the password when both are sent.
+        Writable fields are `name`, `email`, `mobile`, and `password` (minimum 8). `password_confirmation` is not read.
+        Email on this route is not restricted to Gmail.
+        Email and password cannot change in the same request (422 `validation_error`, field `password`).
+        Changing the email clears `email_verified_at` and `google_sub`, replaces the password with a random value, revokes every token including the one that made this request, and sends a verification mail when the new email is present.
+        The response is still 200 with the updated card. The caller must sign in again.
         The row must still have an email or a mobile after the patch.
       x-slice: 1
       security:
@@ -1939,7 +2034,8 @@ components:
             $ref: "#/components/schemas/ErrorItem"
     RegisterRequest:
       type: object
-      required: [name, password, password_confirmation]
+      required: [name, password]
+      description: One of email or mobile is required. Email must be `@gmail.com` when present. `password_confirmation` is ignored if sent.
       properties:
         name:
           type: string
@@ -1947,22 +2043,22 @@ components:
         email:
           type: string
           format: email
+          description: Case-insensitive Gmail address only.
         mobile:
           type: string
           pattern: "^01[0-9]{9}$"
         password:
           type: string
           minLength: 8
-        password_confirmation:
-          type: string
     LoginRequest:
       type: object
       required: [password]
-      description: One of email or mobile is required. The TRD sample for register shows both fields; login uses the same identity columns.
+      description: One of email or mobile is required. Email must be `@gmail.com` when present.
       properties:
         email:
           type: string
           format: email
+          description: Case-insensitive Gmail address only.
         mobile:
           type: string
           pattern: "^01[0-9]{9}$"
@@ -1970,7 +2066,7 @@ components:
           type: string
     Customer:
       type: object
-      required: [id, name]
+      required: [id, name, email_verified]
       properties:
         id:
           type: integer
@@ -1984,6 +2080,9 @@ components:
         mobile:
           type: string
           nullable: true
+        email_verified:
+          type: boolean
+          description: True when `email_verified_at` is set. False does not block store routes.
     AuthEnvelope:
       type: object
       required: [data, meta, errors]
@@ -2033,8 +2132,7 @@ components:
         password:
           type: string
           minLength: 8
-        password_confirmation:
-          type: string
+          description: Changing this together with `email` is rejected. `password_confirmation` is ignored if sent.
     Address:
       type: object
       required: [id, governorate_id, line, is_default]

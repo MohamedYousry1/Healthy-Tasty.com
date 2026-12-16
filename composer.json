@@ -8,11 +8,13 @@
     "require": {
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
+        "dedoc/scramble": "^0.13.55",
         "google/auth": "^1.55",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",
         "maatwebsite/excel": "^3.1",
+        "phpseclib/phpseclib": "^3.0",
         "spatie/laravel-permission": "^8.4"
     },
     "require-dev": {

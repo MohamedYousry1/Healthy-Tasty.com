@@ -9,11 +9,16 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 Route::post('/auth/google', [AuthController::class, 'google'])->middleware('throttle:auth');
-Route::post('/auth/forgot-password', [AuthController::class, 'forgot']);
-Route::post('/auth/reset-password', [AuthController::class, 'reset']);
+Route::get('/auth/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+    ->whereNumber('id')
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('customer.verification.verify');
+Route::post('/auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:auth');
+Route::post('/auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:auth');
 
 Route::middleware(['auth:customer', 'ability:customer'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1');
     Route::get('/customer/me', [CustomerController::class, 'show']);
     Route::patch('/customer/me', [CustomerController::class, 'update']);
     Route::get('/customer/addresses', [CustomerController::class, 'addresses']);

@@ -1,5 +1,7 @@
 $kind: http-request
-description: Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+description: |
+  Rate limit 5 requests per minute per IP. Optional cart header merges the visitor cart.
+  An email, when sent, must be a Gmail address. Mobile login is not restricted to Gmail.
 url: "{{baseUrl}}/auth/login"
 method: POST
 headers:
